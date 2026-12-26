@@ -493,6 +493,13 @@
       minutes: document.getElementById('cdMinutes'),
       seconds: document.getElementById('cdSeconds')
     };
+    /* navbar countdown mirrors the section timer */
+    const navEls = {
+      days: document.querySelector('.nav-countdown [data-cd="days"]'),
+      hours: document.querySelector('.nav-countdown [data-cd="hours"]'),
+      minutes: document.querySelector('.nav-countdown [data-cd="minutes"]'),
+      seconds: document.querySelector('.nav-countdown [data-cd="seconds"]')
+    };
     const muhurat = document.getElementById('countdownMuhurat');
     root.setAttribute('aria-live', 'off');
     const prev = {};
@@ -527,6 +534,8 @@
           }
           prev[key] = text;
         }
+        const navEl = navEls[key];
+        if (navEl && navEl.textContent !== text) navEl.textContent = text;
       });
     }
 
