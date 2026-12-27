@@ -254,28 +254,19 @@
       document.dispatchEvent(new CustomEvent('intro:done'));
       return;
     }
-    const bar = document.getElementById('preloaderBar');
-    const pct = document.getElementById('preloaderPct');
     const skip = document.getElementById('skipIntro');
     const replay = document.getElementById('replayIntro');
-    const MIN = 2600;
+    const MIN = 2000;
 
     let start = 0;
     let finished = false;
     let raf = 0;
-
-    function setProgress(v) {
-      const p = clamp(v, 0, 100);
-      if (bar) bar.style.width = p + '%';
-      if (pct) pct.textContent = Math.round(p) + '%';
-    }
 
     function finish(immediate) {
       if (finished) return;
       finished = true;
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
-      setProgress(100);
       pre.classList.add('is-leaving');
       setTimeout(function () {
         pre.classList.add('is-hidden');
@@ -288,9 +279,6 @@
     function tick(now) {
       if (!start) start = now;
       const elapsed = now - start;
-      const raw = Math.min(1, elapsed / MIN);
-      const eased = 1 - Math.pow(1 - raw, 2.4);
-      setProgress(eased * 100);
       if (elapsed >= MIN) { finish(false); return; }
       raf = requestAnimationFrame(tick);
     }
@@ -314,7 +302,6 @@
         document.body.classList.remove('is-loaded');
         document.body.classList.add('is-loading');
         pre.classList.remove('is-hidden', 'is-leaving');
-        setProgress(0);
         void pre.offsetWidth;
         begin();
       });

@@ -325,7 +325,50 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .btn--small { padding: .7rem 1.3rem; font-size: .66rem; letter-spacing: .14em; }
 .btn--wide { width: 100%; }
 
-/* ── 3. PRELOADER ──────────────────────────────────────────── */
+/* ── 3. FULL-SCREEN ROTATING MANDALA (whole-page ghost ring) ── */
+.bg-mandala {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bg-mandala__disc {
+  position: absolute;
+  width: 240vmax;
+  height: 240vmax;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(227, 186, 100, .05) 0deg 5deg, transparent 5deg 26deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 55%, #000 72%, transparent 86%);
+  mask-image: radial-gradient(circle, transparent 55%, #000 72%, transparent 86%);
+  animation: spin 340s linear infinite;
+}
+.bg-mandala__ring {
+  position: absolute;
+  width: 210vmax;
+  height: 210vmax;
+  border-radius: 50%;
+}
+.bg-mandala__ring--a {
+  border: 1px solid rgba(185, 131, 47, .09);
+  animation: spin 260s linear infinite reverse;
+}
+.bg-mandala__ring--b {
+  width: 172vmax;
+  height: 172vmax;
+  border: 1px dashed rgba(14, 107, 105, .08);
+  animation: spin 320s linear infinite;
+}
+.bg-mandala__ring--c {
+  width: 136vmax;
+  height: 136vmax;
+  border: 1px dotted rgba(232, 137, 42, .07);
+  animation: spin 400s linear infinite reverse;
+}
+
+/* ── 4. PRELOADER ──────────────────────────────────────────── */
 .preloader {
   position: fixed;
   inset: 0;
@@ -389,7 +432,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
 
 .preloader__emblem {
   position: relative;
-  width: clamp(190px, 34vw, 250px);
+  width: clamp(200px, 36vw, 270px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -403,15 +446,23 @@ fieldset { margin: 0; padding: 0; border: 0; }
 }
 .preloader__ganesha {
   position: relative;
-  width: 40%;
+  width: 56%;
   aspect-ratio: 1;
   border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid var(--gold-300);
-  box-shadow: 0 0 44px rgba(244, 166, 58, .55), inset 0 0 18px rgba(0, 0, 0, .4);
+  overflow: visible;
+  filter: drop-shadow(0 0 26px rgba(244, 166, 58, .5));
   animation: softGlow 3.2s ease-in-out infinite alternate;
 }
-.preloader__ganesha img { width: 100%; height: 100%; object-fit: cover; }
+.preloader__ganesha use { display: block; }
+.preloader__ganesha::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-300);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, .18);
+  pointer-events: none;
+}
 
 .preloader__shloka {
   font-family: var(--font-guj);
@@ -438,37 +489,6 @@ fieldset { margin: 0; padding: 0; border: 0; }
 }
 .preloader__names span { color: var(--saffron-bright); font-size: .8em; }
 
-.preloader__progress {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: min(280px, 74vw);
-  margin-bottom: 1rem;
-}
-.preloader__bar {
-  flex: 1;
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(251, 243, 227, .18);
-  overflow: hidden;
-}
-.preloader__bar-fill {
-  display: block;
-  height: 100%;
-  width: 0%;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--gold-500), var(--gold-200), var(--saffron-bright));
-  transition: width .25s linear;
-  box-shadow: 0 0 12px rgba(244, 166, 58, .7);
-}
-.preloader__pct {
-  font-family: var(--font-serif);
-  font-size: .68rem;
-  letter-spacing: .14em;
-  color: var(--gold-200);
-  min-width: 3.2ch;
-  text-align: right;
-}
 .preloader__hint {
   font-family: var(--font-serif);
   font-size: .64rem;
@@ -501,7 +521,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
 }
 .preloader__skip:hover { background: rgba(227, 186, 100, .18); border-color: var(--gold-300); }
 
-/* ── 4. SCROLL PROGRESS & PETALS ───────────────────────────── */
+/* ── 5. SCROLL PROGRESS & PETALS ───────────────────────────── */
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -531,7 +551,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
   pointer-events: none;
 }
 
-/* ── 5. HEADER & NAV ───────────────────────────────────────── */
+/* ── 6. HEADER & NAV ───────────────────────────────────────── */
 .site-header {
   position: fixed;
   top: 0;
@@ -782,7 +802,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
   color: rgba(251, 243, 227, .55);
 }
 
-/* ── 6. HERO ───────────────────────────────────────────────── */
+/* ── 7. HERO ───────────────────────────────────────────────── */
 .hero {
   position: relative;
   min-height: 100svh;
@@ -834,12 +854,40 @@ fieldset { margin: 0; padding: 0; border: 0; }
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(96vw, 880px);
+  width: min(200vmin, 1700px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   color: var(--gold-500);
   opacity: .3;
   pointer-events: none;
+}
+.hero__cosmic-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(172vmin, 1500px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.hero__cosmic-ring span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.hero__cosmic-ring span:first-child {
+  border: 1px dashed rgba(185, 131, 47, .3);
+  animation: spin 300s linear infinite reverse;
+}
+.hero__cosmic-ring span:nth-child(2) {
+  inset: 7%;
+  border: 1px dotted rgba(14, 107, 105, .35);
+  animation: spin 220s linear infinite;
+}
+.hero__cosmic-ring span:last-child {
+  inset: 14%;
+  border: 1px solid rgba(185, 131, 47, .12);
+  animation: spin 380s linear infinite reverse;
 }
 .hero__stars { position: absolute; inset: 0; pointer-events: none; }
 .star {
@@ -1017,6 +1065,41 @@ fieldset { margin: 0; padding: 0; border: 0; }
   will-change: transform;
 }
 
+/* ✦ Animated couple illustration */
+.couple-figure {
+  animation: coupleBob 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.couple-bride .couple-figure { animation-delay: .5s; }
+.couple-garland {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: garlandSway 4.4s ease-in-out infinite;
+}
+.couple-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkTwinkle 2.8s ease-in-out infinite;
+}
+.couple-spark-2 { animation-delay: .7s; }
+.couple-spark-3 { animation-delay: 1.3s; }
+.couple-spark-4 { animation-delay: 1.9s; }
+.couple-petal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: petalDrift 7s ease-in-out infinite;
+}
+.couple-petal-2 { animation-delay: 2.2s; }
+.couple-petal-3 { animation-delay: 4s; }
+.couple-petal-4 { animation-delay: 5.4s; }
+.couple-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: coupleFlame 1.3s ease-in-out infinite alternate;
+}
+.couple-flame-2 { animation-delay: .4s; }
+
 /* Hero entrance animation (triggered once preloader finishes) */
 .hero-anim { opacity: 0; }
 body.is-loaded .hero-anim {
@@ -1058,7 +1141,7 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   animation: scrollDrip 2.2s ease-in-out infinite;
 }
 
-/* ── 7. INVOCATION ─────────────────────────────────────────── */
+/* ── 8. INVOCATION ─────────────────────────────────────────── */
 .invocation {
   background: linear-gradient(180deg, var(--ivory-2), var(--ivory) 45%, var(--cream) 100%);
 }
@@ -1105,6 +1188,12 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   border-radius: 50%;
   border: 1px solid rgba(14, 107, 105, .18);
 }
+.invocation__ring--reverse {
+  inset: 9%;
+  border: 1px dotted rgba(232, 137, 42, .4);
+  animation: spin 90s linear infinite reverse;
+}
+.invocation__ring--reverse::before { display: none; }
 .invocation__murti {
   position: relative;
   z-index: 1;
@@ -1116,12 +1205,17 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   background: var(--gold-grad);
   box-shadow: 0 30px 60px -24px rgba(185, 131, 47, .65), 0 0 0 1px rgba(255, 246, 220, .5) inset;
 }
-.invocation__murti img {
+.invocation__murti-art {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 30%, #fffaec 0%, #f7e7c0 45%, #ecca96 100%);
+  padding: 6px;
+  box-sizing: border-box;
   border: 3px solid rgba(251, 243, 227, .55);
+  filter: drop-shadow(0 18px 30px rgba(110, 71, 21, .45));
 }
 .invocation__lotus {
   position: absolute;
@@ -1170,7 +1264,7 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
 .invocation__text { color: var(--ink); max-width: 520px; }
 .invocation__copy .ornament-divider { margin: 1.2rem 0; }
 
-/* ── 8. COUPLE ─────────────────────────────────────────────── */
+/* ── 9. COUPLE ─────────────────────────────────────────────── */
 .couple {
   background:
     radial-gradient(70% 55% at 50% 0%, rgba(244, 166, 58, .14), transparent 65%),
@@ -1444,7 +1538,7 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   font-style: italic;
 }
 
-/* ── 9. COUNTDOWN ──────────────────────────────────────────── */
+/* ── 10. COUNTDOWN ──────────────────────────────────────────── */
 .countdown {
   background:
     radial-gradient(60% 70% at 50% 20%, rgba(27, 154, 148, .28), transparent 60%),
@@ -1558,108 +1652,6 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   flex-wrap: wrap;
   justify-content: center;
   gap: .9rem;
-}
-
-/* ── 10. CELEBRATIONS OVERVIEW ─────────────────────────────── */
-.celebrations {
-  background:
-    radial-gradient(70% 50% at 50% 0%, rgba(244, 166, 58, .16), transparent 60%),
-    linear-gradient(180deg, var(--ivory) 0%, var(--cream) 100%);
-}
-.celebrations__pattern {
-  position: absolute;
-  inset: 0;
-  background-image: var(--pat-trellis);
-  opacity: .7;
-  pointer-events: none;
-}
-.celebrations .container { position: relative; z-index: 1; }
-.celebrations__days {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(.9rem, 2vw, 1.4rem);
-}
-.day-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 1.6rem 1.4rem 1.5rem;
-  border-radius: 16px;
-  background: linear-gradient(180deg, rgba(255, 251, 242, .95), rgba(251, 243, 227, .88));
-  border: 1px solid rgba(185, 131, 47, .3);
-  box-shadow: 0 14px 36px -22px rgba(15, 74, 61, .35);
-  transition: transform .45s var(--ease), box-shadow .45s var(--ease), border-color .35s ease;
-  overflow: hidden;
-}
-.day-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--emerald-600), var(--gold-300), var(--saffron));
-  opacity: .7;
-  transition: opacity .35s ease;
-}
-.day-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(185, 131, 47, .65);
-  box-shadow: 0 26px 54px -24px rgba(15, 74, 61, .45);
-}
-.day-card:hover::before { opacity: 1; }
-
-.day-card__chip {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: .45rem;
-  padding: .38rem .8rem;
-  border-radius: 999px;
-  background: rgba(14, 107, 105, .1);
-  border: 1px solid rgba(14, 107, 105, .25);
-  font-family: var(--font-serif);
-  font-size: .56rem;
-  font-weight: 600;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-  color: var(--emerald-800);
-  margin-bottom: .9rem;
-}
-.day-card__chip::before {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--saffron);
-  flex: none;
-}
-.day-card h3 {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  font-size: 1.06rem;
-  line-height: 1.35;
-  color: var(--emerald-900);
-  margin-bottom: .9rem;
-}
-.day-card ul { display: flex; flex-direction: column; gap: .5rem; margin-top: auto; }
-.day-card li {
-  display: flex;
-  flex-direction: column;
-  gap: .05rem;
-  padding-top: .5rem;
-  border-top: 1px dashed rgba(185, 131, 47, .3);
-  font-size: .94rem;
-  line-height: 1.35;
-  color: var(--ink-soft);
-}
-.day-card li span {
-  font-family: var(--font-serif);
-  font-size: .62rem;
-  font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--gold-600);
 }
 
 /* ── 11. EVENT PANELS (immersive, one per event) ───────────── */
@@ -2177,6 +2169,410 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   mask-image: linear-gradient(180deg, #000 10%, transparent 95%);
 }
 
+/* Scene container: sits under the veil, above the background */
+.event-panel__decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Shared: a band of diya flames glowing along the bottom edge */
+.decor-diyas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30vh;
+  background-image:
+    radial-gradient(circle, rgba(255, 214, 140, .85) 0 2.4px, rgba(255, 214, 140, 0) 7px),
+    radial-gradient(circle, rgba(255, 231, 168, .7) 0 1.5px, rgba(255, 231, 168, 0) 6px),
+    radial-gradient(60% 100% at 50% 100%, rgba(232, 137, 42, .28), transparent 72%);
+  background-size: 74px 86px, 48px 100px, 100% 100%;
+  background-position: 8px 12px, 34px 10px, 0 0;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 100%);
+  mask-image: linear-gradient(180deg, transparent, #000 100%);
+  animation: bulbTwinkle 4.2s ease-in-out infinite;
+}
+
+/* Shared: scattered star fields */
+.decor-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 243, 214, .9) 0 1.4px, transparent 5px),
+    radial-gradient(circle at 70% 18%, rgba(255, 243, 214, .7) 0 1px, transparent 4px),
+    radial-gradient(circle at 42% 64%, rgba(255, 243, 214, .8) 0 1.8px, transparent 6px);
+  background-size: 340px 300px, 420px 380px, 280px 320px;
+  animation: twinkle 5s ease-in-out infinite;
+}
+.decor-stars--many {
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(255, 240, 208, .95) 0 1.4px, transparent 5px),
+    radial-gradient(circle at 33% 12%, rgba(255, 240, 208, .6) 0 1px, transparent 4px),
+    radial-gradient(circle at 58% 26%, rgba(255, 240, 208, .85) 0 1.6px, transparent 5px),
+    radial-gradient(circle at 81% 14%, rgba(255, 240, 208, .7) 0 1.1px, transparent 4px),
+    radial-gradient(circle at 92% 52%, rgba(255, 240, 208, .8) 0 1.5px, transparent 5px),
+    radial-gradient(circle at 24% 68%, rgba(255, 240, 208, .65) 0 1px, transparent 4px),
+    radial-gradient(circle at 66% 74%, rgba(255, 240, 208, .8) 0 1.7px, transparent 6px),
+    radial-gradient(circle at 48% 48%, rgba(255, 240, 208, .9) 0 1.3px, transparent 5px);
+  background-size: 260px 250px, 320px 300px, 410px 340px, 280px 320px, 360px 280px, 300px 360px, 420px 300px, 340px 360px;
+  animation: twinkle 6s ease-in-out infinite;
+}
+
+/* ── 01 · Sunrise — painted sun low on the horizon, incense rays */
+.decor-sunrise__wrap {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(150vmin, 1100px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.decor-sun {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 64%;
+  height: 64%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d8 0%, #ffe4a1 42%, rgba(232, 145, 45, .55) 68%, transparent 78%);
+  filter: blur(2px);
+  animation: sunPulse 5s ease-in-out infinite alternate;
+}
+.decor-rays {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 248, 210, .5) 0deg 2.5deg, transparent 2.5deg 13deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 30%, #000 52%, transparent 78%);
+  mask-image: radial-gradient(circle, transparent 30%, #000 52%, transparent 78%);
+  animation: spin 160s linear infinite;
+  opacity: .55;
+}
+
+/* ── 02 · Cosmos — waxing moon, drifting zodiac ring */
+.decor-cosmos__wrap {
+  position: absolute;
+  right: -12%;
+  top: 1%;
+  width: min(52vmin, 460px);
+  aspect-ratio: 1;
+}
+.decor-moon {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 40%, transparent 55%, #f8e8b6 56%, #fbefcb 100%);
+  filter: drop-shadow(0 0 26px rgba(248, 232, 182, .6));
+  animation: moonFloat 9s ease-in-out infinite alternate;
+}
+.decor-zodiac {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(92vmin, 720px);
+  aspect-ratio: 1;
+  color: var(--ev-accent, var(--gold-300));
+  opacity: .3;
+  animation: spin 200s linear infinite reverse;
+}
+.decor-zodiac svg { width: 100%; height: 100%; }
+
+/* ── 03 · Golden hour — low sun, drifting haze, weaving baskets */
+.decor-golden__wrap {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(130vmin, 960px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.decor-low-sun {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 58%;
+  height: 58%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3cd 0%, #ffd98e 44%, rgba(255, 190, 90, .45) 70%, transparent 80%);
+  filter: blur(1px);
+  animation: sunPulse 6s ease-in-out infinite alternate;
+}
+.decor-haze {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 42%;
+  height: 24vh;
+  background: linear-gradient(180deg, transparent, rgba(255, 244, 214, .5) 45%, rgba(255, 226, 164, .36) 62%, transparent);
+  filter: blur(14px);
+  animation: hazeDrift 12s ease-in-out infinite alternate;
+}
+.decor-baskets i {
+  position: absolute;
+  bottom: clamp(3rem, 10vh, 6.5rem);
+  width: min(20vw, 160px);
+  height: min(16vw, 130px);
+  border-radius: 46% 46% 30% 30% / 26% 26% 60% 60%;
+  background:
+    linear-gradient(180deg, rgba(122, 74, 28, .45), rgba(122, 74, 28, 0) 62%),
+    repeating-linear-gradient(45deg, rgba(143, 90, 34, .8) 0 7px, rgba(122, 74, 28, .6) 7px 14px),
+    repeating-linear-gradient(-45deg, rgba(181, 120, 47, .85) 0 8px, rgba(138, 84, 32, .7) 8px 16px);
+  border: 1px solid rgba(122, 74, 28, .5);
+  box-shadow: 0 18px 30px -18px rgba(60, 30, 8, .6);
+  opacity: .9;
+}
+.decor-baskets i:nth-child(1) { left: 5vw; }
+.decor-baskets i:nth-child(2) { right: 5vw; }
+.decor-baskets i::after {
+  content: '';
+  position: absolute;
+  top: -26px;
+  left: 10%;
+  right: 10%;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(50% 90% at 30% 40%, rgba(255, 244, 214, .9), rgba(255, 244, 214, 0) 72%);
+  filter: blur(6px);
+  opacity: 0;
+  animation: steamRise 3.4s ease-out infinite;
+}
+.decor-baskets i:nth-child(2)::after { animation-delay: 1.6s; }
+
+/* ── 04 · Garba — ground rings of dandiya dancers */
+.decor-garba-ring {
+  position: absolute;
+  left: 50%;
+  bottom: -8vh;
+  width: min(130vmin, 980px);
+  height: 40vmin;
+  transform: translateX(-50%);
+}
+.decor-garba-ring i {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  border: 2px dotted rgba(250, 214, 140, .42);
+  border-radius: 50%;
+  transform: translateX(-50%) scale(.72);
+  transform-origin: 50% 100%;
+  animation: groundPulse 5s ease-out infinite;
+}
+.decor-garba-ring i:nth-child(2) { animation-delay: 1.66s; }
+.decor-garba-ring i:nth-child(3) { animation-delay: 3.33s; }
+
+/* ── 05 · Haldi — swirling turmeric mound, falling petals */
+.decor-haldi__wrap {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(140vmin, 1000px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.decor-turmeric {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 86%;
+  height: 86%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 214, 90, .38) 0 11%, transparent 12% 16%, rgba(255, 214, 90, .32) 17% 29%, transparent 30% 40%, rgba(255, 214, 90, .26) 41% 58%, transparent 59% 72%, rgba(255, 214, 90, .18) 73% 100%);
+  animation: spin 240s linear infinite;
+}
+.decor-petal-band {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 0;
+  height: 62vh;
+  background-image:
+    radial-gradient(ellipse at 18% 22%, #f4a63a 0 6px, transparent 7px),
+    radial-gradient(ellipse at 62% 60%, #e8892a 0 5px, transparent 6px),
+    radial-gradient(ellipse at 84% 34%, #f6c76e 0 7px, transparent 8px),
+    radial-gradient(ellipse at 38% 78%, #e8892a 0 5px, transparent 6px),
+    radial-gradient(ellipse at 72% 12%, #f4a63a 0 4px, transparent 5px);
+  background-size: 340px 360px, 260px 300px, 400px 380px, 300px 320px, 360px 280px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 72%);
+  mask-image: linear-gradient(180deg, transparent, #000 72%);
+  animation: petalFloat 8s ease-in-out infinite alternate;
+}
+
+/* ── 06 · Midnight — thin crescent, lantern-lit procession */
+.decor-midnight__wrap {
+  position: absolute;
+  right: -10%;
+  top: -2%;
+  width: min(44vmin, 380px);
+  aspect-ratio: 1;
+}
+.decor-crescent {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 40%, transparent 60%, #f8e8b6 61%, #ffefc9 100%);
+  filter: drop-shadow(0 0 22px rgba(248, 232, 182, .55));
+  animation: moonFloat 10s ease-in-out infinite alternate;
+}
+.decor-procession {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(2rem, 7vh, 4.5rem);
+  width: 100%;
+  height: 26vh;
+  max-height: 190px;
+  overflow: visible;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .55));
+  animation: processionWalk 3.4s ease-in-out infinite;
+}
+.decor-procession circle[opacity=".3"] {
+  animation: lanternTwinkle 2.8s ease-in-out infinite;
+}
+.decor-procession circle[opacity=".3"]:nth-of-type(5n) { animation-delay: 1.4s; }
+
+/* ── 07 · Fire — havan kund with rising flames and embers */
+.decor-fire { overflow: visible; }
+.decor-havan {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(2.5rem, 9vh, 5.5rem);
+  width: min(60vmin, 460px);
+  height: clamp(150px, 22vh, 220px);
+  transform: translateX(-50%);
+}
+.decor-havan__glow {
+  position: absolute;
+  left: 50%;
+  bottom: -30%;
+  width: 135%;
+  height: 145%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 78%, rgba(255, 200, 100, .72), rgba(232, 97, 42, .32) 45%, transparent 72%);
+  filter: blur(10px);
+  animation: glowPulse 3.2s ease-in-out infinite alternate;
+}
+.decor-havan__flame {
+  position: absolute;
+  bottom: 44%;
+  left: 50%;
+  width: 34px;
+  height: 58px;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
+  background: radial-gradient(circle at 50% 76%, #fff7d8 0%, #ffd977 26%, #f6a83b 52%, #e8612a 76%, rgba(232, 97, 42, 0) 100%);
+  animation: flameFlicker 1.5s ease-in-out infinite alternate;
+}
+.decor-havan__flame.fl-1 { left: 50%; }
+.decor-havan__flame.fl-2 { left: 37%; width: 26px; height: 44px; animation-delay: .5s; animation-duration: 1.1s; }
+.decor-havan__flame.fl-3 { left: 63%; width: 26px; height: 44px; animation-delay: .9s; animation-duration: 1.3s; }
+.decor-havan__bowl {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: min(30vmin, 230px);
+  height: 42px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 42% 42% / 22% 22% 88% 88%;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 160, 60, .55), transparent 55%),
+    linear-gradient(180deg, #4a1a12, #1c0c0c);
+  border: 2px solid rgba(255, 190, 90, .4);
+  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, .65), inset 0 -6px 10px rgba(0, 0, 0, .5);
+}
+.decor-havan__bowl::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 80%;
+  height: 14px;
+  transform: translateX(-50%);
+  background-image:
+    radial-gradient(circle, rgba(255, 190, 90, .9) 0 2px, transparent 5px),
+    radial-gradient(circle, rgba(255, 150, 70, .8) 0 1.5px, transparent 4px);
+  background-size: 30px 26px, 22px 30px;
+  background-position: 4px 0, 14px 2px;
+  animation: bulbTwinkle 2.6s ease-in-out infinite;
+}
+
+/* ── 08 · Gala — coupe glass, swaying palms, gold sparkles */
+.decor-gala { overflow: visible; }
+.decor-coupe {
+  position: absolute;
+  right: clamp(4vw, 10vw, 12vw);
+  bottom: clamp(4rem, 13vh, 9rem);
+  width: clamp(48px, 7vw, 78px);
+  height: auto;
+  color: var(--ev-accent, var(--gold-300));
+  opacity: .75;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .45));
+  animation: coupeFizz 4.5s ease-in-out infinite;
+}
+.decor-palm {
+  position: absolute;
+  bottom: -2px;
+  width: min(32vw, 260px);
+  height: 62vh;
+  z-index: 0;
+  opacity: .55;
+  pointer-events: none;
+}
+.decor-palm--l { left: -3vw; }
+.decor-palm--r { right: -3vw; transform: scaleX(-1); }
+.decor-palm::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 27%;
+  width: 260px;
+  height: 165px;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  background: conic-gradient(
+    from 260deg at 50% 100%,
+    transparent 0deg 20deg, rgba(10, 28, 44, .92) 20deg 30deg, transparent 30deg 48deg,
+    rgba(10, 28, 44, .92) 48deg 58deg, transparent 58deg 76deg, rgba(10, 28, 44, .92) 76deg 86deg,
+    transparent 86deg 104deg, rgba(10, 28, 44, .92) 104deg 114deg, transparent 114deg 132deg,
+    rgba(10, 28, 44, .92) 132deg 142deg, transparent 142deg 160deg, rgba(10, 28, 44, .92) 160deg 170deg,
+    transparent 170deg 188deg, rgba(10, 28, 44, .92) 188deg 198deg, transparent 198deg 240deg
+  );
+  border-radius: 50%;
+  animation: palmSway 5.5s ease-in-out infinite alternate;
+}
+.decor-palm::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 18px;
+  height: 40%;
+  transform: translateX(-50%);
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(90deg, #081624, #12334a 45%, #081624);
+}
+.decor-sparkles {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(255, 236, 180, .9) 0 2px, transparent 6px),
+    radial-gradient(circle, rgba(255, 214, 140, .7) 0 1.4px, transparent 5px),
+    radial-gradient(circle, rgba(255, 244, 210, .8) 0 2.4px, transparent 7px);
+  background-size: 300px 260px, 240px 320px, 400px 290px;
+  animation: sparkTwinkle 3.4s ease-in-out infinite;
+}
+
 /* ── 12. VENUE ─────────────────────────────────────────────── */
 .venue {
   background:
@@ -2629,7 +3025,7 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   box-shadow: 0 0 34px rgba(244, 166, 58, .4);
   margin-bottom: 1.2rem;
 }
-.site-footer__ganesha img { width: 100%; height: 100%; object-fit: cover; }
+.site-footer__ganesha-art { display: block; width: 100%; height: 100%; }
 .site-footer__shloka {
   font-family: var(--font-guj);
   font-size: .95rem;
@@ -2716,13 +3112,6 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   font-style: italic;
   color: rgba(251, 243, 227, .45);
 }
-.site-footer__photo-credit {
-  margin-top: .35rem;
-  font-size: .74rem;
-  color: rgba(251, 243, 227, .34);
-}
-.site-footer__photo-credit a { border-bottom: 1px dotted rgba(251, 243, 227, .3); }
-.site-footer__photo-credit a:hover { color: var(--gold-200); }
 
 /* ── 15. KEYFRAMES ─────────────────────────────────────────── */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -2803,6 +3192,75 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   to { opacity: 1; transform: none; }
 }
 
+/* Couple scene */
+@keyframes coupleFlame {
+  0% { transform: scale(1, 1) rotate(-3deg); opacity: .9; }
+  50% { transform: scale(1.1, .9) rotate(2deg); opacity: 1; }
+  100% { transform: scale(.94, 1.06) rotate(0deg); opacity: .95; }
+}
+
+@keyframes coupleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes garlandSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes sparkTwinkle {
+  0%, 100% { opacity: 0; transform: scale(.3); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes petalDrift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: .9; }
+  85% { opacity: .7; }
+  100% { transform: translate3d(26px, 60px, 0) rotate(40deg); opacity: 0; }
+}
+
+/* Event decor scenes */
+@keyframes sunPulse {
+  from { opacity: .8; }
+  to { opacity: 1; }
+}
+@keyframes moonFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@keyframes hazeDrift {
+  from { transform: translateX(-3%); opacity: .55; }
+  to { transform: translateX(3%); opacity: .85; }
+}
+@keyframes steamRise {
+  0% { transform: translateY(8px); opacity: 0; }
+  35% { opacity: .8; }
+  100% { transform: translateY(-18px); opacity: 0; }
+}
+@keyframes groundPulse {
+  from { transform: translateX(-50%) scale(.72); opacity: .55; }
+  to { transform: translateX(-50%) scale(1.04); opacity: 0; }
+}
+@keyframes petalFloat {
+  from { transform: translateY(10px); }
+  to { transform: translateY(-10px); }
+}
+@keyframes processionWalk {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes lanternTwinkle {
+  0%, 100% { opacity: .18; }
+  50% { opacity: .65; }
+}
+@keyframes coupeFizz {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-7px) rotate(1.5deg); }
+}
+@keyframes palmSway {
+  from { transform: translateX(-50%) rotate(-2.5deg); }
+  to { transform: translateX(-50%) rotate(2.5deg); }
+}
+
 /* ── 16. RESPONSIVE ────────────────────────────────────────── */
 @media (max-width: 1120px) {
   .nav-countdown { display: none; }
@@ -2846,7 +3304,6 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   .venue__art { max-width: 520px; margin: 0 auto; }
   .venue__info { max-width: 560px; margin: 0 auto; }
 
-  .celebrations__days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 860px) {
@@ -2889,7 +3346,6 @@ body.is-loaded .scroll-cue.hero-anim { animation-name: heroFade; }
   .time-box { min-width: calc(50% - .5rem); flex: 1 1 calc(50% - .5rem); }
   .time-box__sep { display: none; }
 
-  .celebrations__days { grid-template-columns: 1fr; }
 
   .event-panel { padding: 5.5rem 0; }
   .event-panel__medallion { width: 72px; height: 72px; }

@@ -25,6 +25,14 @@
 
   <a class="skip-link" href="#invocation">Skip to the invitation</a>
 
+  <!-- Full-screen rotating mandala (ghosts through the whole page) -->
+  <div class="bg-mandala" aria-hidden="true">
+    <span class="bg-mandala__disc"></span>
+    <span class="bg-mandala__ring bg-mandala__ring--a"></span>
+    <span class="bg-mandala__ring bg-mandala__ring--b"></span>
+    <span class="bg-mandala__ring bg-mandala__ring--c"></span>
+  </div>
+
   <!-- ══════════════════ PRELOADER / OPENING CURTAINS ══════════════════ -->
   <div class="preloader" id="preloader" role="status" aria-label="Opening the wedding invitation">
     <div class="preloader__curtain preloader__curtain--left" aria-hidden="true"><span class="preloader__trim"></span></div>
@@ -33,17 +41,11 @@
       <div class="preloader__center">
         <div class="preloader__emblem">
           <div class="preloader__mandala" id="preloaderMandala" aria-hidden="true"></div>
-          <div class="preloader__ganesha" aria-hidden="true">
-            <img src="assets/ganesha.jpg" alt="" width="1100" height="1100" decoding="async">
-          </div>
+          <svg class="preloader__ganesha" viewBox="0 0 200 200" aria-hidden="true"><use href="#icon-ganesha"/></svg>
         </div>
         <p class="preloader__shloka" lang="gu">॥ શ્રી ગણેશાય નમઃ ॥</p>
         <p class="preloader__kicker">A Joyous Celebration of Love</p>
         <p class="preloader__names">Sahil <span>&amp;</span> Bhumi</p>
-        <div class="preloader__progress" aria-hidden="true">
-          <div class="preloader__bar"><span class="preloader__bar-fill" id="preloaderBar"></span></div>
-          <span class="preloader__pct" id="preloaderPct">0%</span>
-        </div>
         <p class="preloader__hint">Unfolding the garden of celebrations<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
       </div>
     </div>
@@ -327,6 +329,113 @@
       <symbol id="icon-check" viewBox="0 0 64 64">
         <path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M12 33l13 13 27-28"/>
       </symbol>
+
+      <symbol id="icon-ganesha" viewBox="0 0 200 200">
+        <!-- halo -->
+        <g fill="none" stroke="#e3ba64" stroke-width="1.3" opacity=".85">
+          <circle cx="100" cy="100" r="92"/>
+          <circle cx="100" cy="100" r="84" stroke-dasharray="2 7" opacity=".7"/>
+          <circle cx="100" cy="100" r="74" opacity=".5"/>
+        </g>
+        <!-- lotus base -->
+        <g stroke="#b9832f" stroke-linejoin="round">
+          <path d="M100 170 L84 184 Q100 191 100 184 Q100 191 116 184 Z" fill="#f0d38a" stroke-width="1"/>
+          <path d="M76 167 L61 182 Q76 188 76 183 Q76 188 90 181 Z" fill="#f2c97f" stroke-width="1" opacity=".85"/>
+          <path d="M124 167 L139 182 Q124 188 124 183 Q124 188 110 181 Z" fill="#f2c97f" stroke-width="1" opacity=".85"/>
+          <ellipse cx="100" cy="186" rx="58" ry="11" fill="#0c5e59" stroke-width="1.2"/>
+          <ellipse cx="100" cy="183" rx="48" ry="8" fill="#0a4f4b" stroke-width="0"/>
+          <path d="M42 176 Q100 196 158 176 Q100 189 42 176 Z" fill="#e3ba64" stroke-width="0" opacity=".85"/>
+        </g>
+        <!-- crossed legs / dhoti -->
+        <g>
+          <ellipse cx="72" cy="152" rx="24" ry="12" fill="#0c5e59" stroke="#e3ba64" stroke-width="1.2"/>
+          <ellipse cx="128" cy="152" rx="24" ry="12" fill="#0c5e59" stroke="#e3ba64" stroke-width="1.2"/>
+          <ellipse cx="72" cy="154" rx="24" ry="12" fill="#f3d6a4" opacity=".55"/>
+          <ellipse cx="128" cy="154" rx="24" ry="12" fill="#f3d6a4" opacity=".55"/>
+          <path d="M94 140 Q100 128 106 140 Z" fill="#073a37" opacity=".4"/>
+        </g>
+        <!-- ears (large fans, drawn behind the head) -->
+        <g>
+          <path d="M100 62 C70 40 38 38 28 58 C20 75 32 100 58 108 C74 112 90 102 98 84 Z" fill="#e0a85e" stroke="#b9832f" stroke-width="1.4"/>
+          <path d="M100 62 C130 40 162 38 172 58 C180 75 168 100 142 108 C126 112 110 102 102 84 Z" fill="#e0a85e" stroke="#b9832f" stroke-width="1.4"/>
+          <path d="M58 92 C50 78 48 64 54 54 C60 66 62 84 58 92 Z" fill="#c98f43" opacity=".65"/>
+          <path d="M142 92 C150 78 152 64 146 54 C140 66 138 84 142 92 Z" fill="#c98f43" opacity=".65"/>
+          <circle cx="44" cy="66" r="2.6" fill="#f0d38a"/>
+          <circle cx="156" cy="66" r="2.6" fill="#f0d38a"/>
+        </g>
+        <!-- arms + weapons -->
+        <g stroke="#e3ba64" stroke-width="8" stroke-linecap="round" fill="none">
+          <path d="M88 96 C74 88 64 78 57 62"/>
+          <path d="M112 96 C126 88 136 78 143 64"/>
+          <path d="M84 116 C68 122 56 130 52 142"/>
+          <path d="M116 116 C130 122 142 130 148 140"/>
+        </g>
+        <g fill="#f2c67f" stroke="#c98f43" stroke-width="1">
+          <circle cx="56" cy="58" r="6"/>
+          <circle cx="144" cy="60" r="6"/>
+          <circle cx="51" cy="144" r="6"/>
+          <circle cx="149" cy="142" r="6"/>
+        </g>
+        <g transform="rotate(22 56 58)">
+          <path d="M48 74 L40 62 L46 56 L56 66 Z" fill="#f0d38a" stroke="#b9832f" stroke-width="1"/>
+          <path d="M46 56 L52 48 L58 56 Z" fill="#e3ba64"/>
+        </g>
+        <path d="M140 52 c8 2 12 10 8 16 c-3-4-5-8-8-12 c2 2 0 6 -4 6 c-2-3 1-8 4 -10 z" fill="#9ad9d2" opacity=".85"/>
+        <g transform="translate(146 136)">
+          <path d="M-6 5 Q0 -8 6 5 Z" fill="#f0d38a" stroke="#b9832f" stroke-width="1"/>
+          <circle cx="0" cy="5" r="3.2" fill="#c97b2d"/>
+          <path d="M-3 0 q1.5 1 3 0 M-1 -3 q1.5 1.5 3 0" stroke="#c97b2d" stroke-width=".8" fill="none"/>
+        </g>
+        <!-- head / face -->
+        <circle cx="100" cy="98" r="31" fill="#f2c67f" stroke="#c98f43" stroke-width="1.4"/>
+        <path d="M70 92 C66 116 76 134 100 134 C124 134 134 116 130 92 Z" fill="#e8b063" opacity=".5"/>
+        <!-- trunk -->
+        <g>
+          <path d="M102 112 C118 116 130 128 130 144 C130 158 120 165 112 162 C106 160 104 154 108 150 C112 146 118 146 118 150" fill="none" stroke="#eab563" stroke-width="15" stroke-linecap="round"/>
+          <path d="M102 112 C118 116 130 128 130 144 C130 158 120 165 112 162 C106 160 104 154 108 150 C112 146 118 146 118 150" fill="none" stroke="#c98f43" stroke-width="1.3" opacity=".9"/>
+          <path d="M112 148 q-3 3 -2 6" stroke="#c98f43" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <circle cx="118" cy="151" r="1.6" fill="#c97b2d"/>
+        </g>
+        <!-- tusks -->
+        <g fill="#fdf3de" stroke="#c98f43" stroke-width="1">
+          <path d="M96 110 C93 120 93 130 88 136 C92 130 96 122 98 112 Z"/>
+          <path d="M109 108 l10 4 -6 9 z"/>
+        </g>
+        <!-- eyes -->
+        <g>
+          <ellipse cx="88" cy="96" rx="5.2" ry="6.8" fill="#fff8ea" transform="rotate(-10 88 96)"/>
+          <ellipse cx="112" cy="96" rx="5.2" ry="6.8" fill="#fff8ea" transform="rotate(10 112 96)"/>
+          <circle cx="88" cy="96" r="3" fill="#0a4f4b"/>
+          <circle cx="112" cy="96" r="3" fill="#0a4f4b"/>
+          <circle cx="89" cy="95" r="1.1" fill="#f0d38a"/>
+          <circle cx="113" cy="95" r="1.1" fill="#f0d38a"/>
+          <path d="M81 87 q7 -5 13 -2" fill="none" stroke="#8e5f1f" stroke-width="2" stroke-linecap="round"/>
+          <path d="M119 87 q-7 -5 -13 -2" fill="none" stroke="#8e5f1f" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <!-- forehead tilak -->
+        <path d="M96 78 l4 9 4 -9 z" fill="#e8892a"/>
+        <circle cx="100" cy="76" r="2" fill="#f0d38a"/>
+        <!-- crown -->
+        <g>
+          <path d="M83 72 C83 54 90 42 100 32 C110 42 117 54 117 72 Z" fill="#e3ba64" stroke="#b9832f" stroke-width="1.3"/>
+          <path d="M89 70 C89 57 94 48 100 41 C106 48 111 57 111 70 Z" fill="#f0d38a"/>
+          <path d="M81 72 h38 v3.5 h-38 z" fill="#e8892a" stroke="#b9832f" stroke-width=".7"/>
+          <circle cx="100" cy="30" r="4" fill="#f0d38a" stroke="#b9832f" stroke-width="1"/>
+          <path d="M94 20 a6 6 0 0 1 6 7 a5 5 0 0 0 -6 -7 z" fill="#fff3dd"/>
+          <circle cx="90" cy="62" r="1.8" fill="#0c5e59"/>
+          <circle cx="110" cy="62" r="1.8" fill="#0c5e59"/>
+        </g>
+        <!-- jewelry -->
+        <path d="M85 108 q15 9 30 0" fill="none" stroke="#e3ba64" stroke-width="2"/>
+        <g fill="#f4a63a">
+          <circle cx="88" cy="112" r="2"/>
+          <circle cx="100" cy="115" r="2"/>
+          <circle cx="112" cy="112" r="2"/>
+        </g>
+        <path d="M72 122 q28 12 56 0" fill="none" stroke="#b9832f" stroke-width="1" opacity=".7"/>
+        <circle cx="44" cy="66" r="2.4" fill="#e8892a"/>
+        <circle cx="156" cy="66" r="2.4" fill="#e8892a"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -353,7 +462,7 @@
       <nav class="nav" aria-label="Primary">
         <a href="#invocation" class="nav__link">Invitation</a>
         <a href="#couple" class="nav__link">Couple</a>
-        <a href="#events" class="nav__link">Celebrations</a>
+        <a href="#ganesh-sthapana" class="nav__link">Celebrations</a>
         <a href="#venue" class="nav__link">Venue</a>
         <a href="#rsvp" class="nav__link nav__link--cta">RSVP</a>
       </nav>
@@ -370,7 +479,7 @@
       <nav aria-label="Mobile">
         <a href="#invocation" data-target="#invocation"><span>01</span> Invitation</a>
         <a href="#couple" data-target="#couple"><span>02</span> The Couple</a>
-        <a href="#events" data-target="#events"><span>03</span> Celebrations</a>
+        <a href="#ganesh-sthapana" data-target="#ganesh-sthapana"><span>03</span> Celebrations</a>
         <a href="#venue" data-target="#venue"><span>04</span> Venue</a>
         <a href="#rsvp" data-target="#rsvp"><span>05</span> RSVP</a>
       </nav>
@@ -387,6 +496,7 @@
     <section class="hero" id="home">
       <div class="hero__bg" aria-hidden="true">
         <div class="hero__mandala" data-mandala="hero" data-parallax="0.1"></div>
+        <div class="hero__cosmic-ring" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="hero__glow"></div>
         <div class="hero__sun" aria-hidden="true"></div>
         <div class="hero__stars" id="heroStars"></div>
@@ -412,13 +522,13 @@
             <span>Friday</span><i aria-hidden="true">✦</i><span>29 January 2027</span><i aria-hidden="true">✦</i><span>Vikram Samvat 2083</span>
           </p>
           <div class="hero__actions hero-anim" style="--delay:.7s">
-            <a href="#events" class="btn btn--emerald">View Celebrations <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-arrow-right"/></svg></a>
+            <a href="#ganesh-sthapana" class="btn btn--emerald">View Celebrations <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-arrow-right"/></svg></a>
             <a href="#rsvp" class="btn btn--ghost-light">RSVP</a>
           </div>
         </div>
 
         <div class="hero__art hero-anim" style="--delay:.35s">
-          <svg class="couple-svg" viewBox="0 0 640 780" role="img" aria-label="Illustration of a bride and groom beneath an ornate golden arch, blessed by Lord Ganesha and flanked by peacocks">
+          <svg class="couple-svg" viewBox="0 0 640 780" role="img" aria-label="Animated illustration of a bride and groom beneath an ornate golden arch, blessed by Lord Ganesha and flanked by peacocks">
             <defs>
               <linearGradient id="heroGold" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#fbe9b8"/><stop offset=".35" stop-color="#e3ba64"/><stop offset=".65" stop-color="#b9832f"/><stop offset="1" stop-color="#f0d38a"/>
@@ -444,17 +554,17 @@
               <clipPath id="ganeshaClip">
                 <circle cx="320" cy="64" r="38"/>
               </clipPath>
-              <linearGradient id="photoWarm" x1="0" y1="0" x2="0" y2="1">
+              <radialGradient id="photoWarm" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#f7d9a0" stop-opacity=".3"/>
                 <stop offset=".35" stop-color="#efb469" stop-opacity=".05"/>
                 <stop offset=".7" stop-color="#f6c878" stop-opacity=".1"/>
                 <stop offset="1" stop-color="#0a4f4b" stop-opacity=".3"/>
-              </linearGradient>
-              <linearGradient id="photoFade" x1="0" y1="0" x2="0" y2="1">
+              </radialGradient>
+              <radialGradient id="photoFade" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#fdf0d2" stop-opacity="0"/>
                 <stop offset=".5" stop-color="#f3cd8f" stop-opacity=".5"/>
                 <stop offset="1" stop-color="#f7d9a0" stop-opacity=".96"/>
-              </linearGradient>
+              </radialGradient>
               <g id="mari">
                 <circle r="9" fill="var(--mari-1, #e8892a)"/>
                 <g fill="var(--mari-2, #f4a63a)">
@@ -496,18 +606,139 @@
             <path d="M92 724 V360 C92 238 148 180 222 146 C264 128 292 108 320 58 C348 108 376 128 418 146 C492 180 548 238 548 360 V724 Z" fill="url(#heroGold)"/>
             <path d="M120 700 V362 C120 254 170 200 238 170 C278 154 306 134 320 100 C334 134 362 154 402 170 C470 200 520 254 520 362 V700 Z" fill="url(#archSky)"/>
 
-            <!-- Inner scene: couple photograph framed within the arch -->
+            <!-- Inner scene: animated couple framed within the arch -->
             <g clip-path="url(#archClip)">
               <rect x="110" y="90" width="420" height="620" fill="url(#archSky)"/>
-              <image href="assets/couple.jpg" x="120" y="96" width="400" height="608" preserveAspectRatio="xMidYMid slice"/>
+
+              <!-- ✦ ANIMATED COUPLE ILLUSTRATION ✦ -->
+              <g class="couple-scene">
+                <!-- warm halo behind the couple -->
+                <circle cx="320" cy="470" r="190" fill="url(#sunGlow)" opacity=".9"/>
+
+                <!-- ground shadow -->
+                <ellipse cx="320" cy="672" rx="160" ry="16" fill="#0a4f4b" opacity=".24"/>
+
+                <!-- ── GROOM (Sahil) ── -->
+                <g class="couple-groom">
+                  <g class="couple-figure">
+                    <!-- legs / trousers -->
+                    <path d="M224 598 l16 66 h13 l-5 -66 z" fill="#0c5e59"/>
+                    <path d="M250 598 l-8 66 h13 l14 -66 z" fill="#0a4f4b"/>
+                    <!-- sherwani coat -->
+                    <path d="M214 466 C210 512 206 566 205 616 H279 C276 566 272 512 268 466 C256 454 232 454 220 466 Z" fill="url(#sherwaniGrad)" stroke="#b9832f" stroke-width="1.4"/>
+                    <path d="M234 616 V474 M247 616 V474" stroke="#d9bd86" stroke-width="1" opacity=".55"/>
+                    <path d="M225 604 H259" stroke="#e3ba64" stroke-width="2"/>
+                    <!-- folded arms -->
+                    <path d="M234 484 C220 516 226 546 242 556 C252 560 262 556 264 546 C260 550 248 552 240 544 C232 536 228 510 234 484 Z" fill="url(#sherwaniGrad)"/>
+                    <path d="M258 486 C268 514 266 540 256 552" fill="none" stroke="#f1dcb2" stroke-width="15" stroke-linecap="round"/>
+                    <!-- hands together (namaste) -->
+                    <ellipse cx="248" cy="558" rx="9" ry="11" fill="#f2c67f"/>
+                    <!-- neck -->
+                    <rect x="236" y="452" width="16" height="18" rx="6" fill="#e8b063"/>
+                    <!-- face -->
+                    <ellipse cx="244" cy="434" rx="17" ry="21" fill="#f7cf9a" stroke="#d9a066" stroke-width="1"/>
+                    <path d="M231 436 C233 452 241 460 250 458 C244 458 236 450 234 436 Z" fill="#eeb472" opacity=".55"/>
+                    <!-- eyes / features -->
+                    <circle cx="238" cy="432" r="1.9" fill="#33230f"/>
+                    <circle cx="251" cy="432" r="1.9" fill="#33230f"/>
+                    <path d="M239 428 q4 -2 8 0" fill="none" stroke="#8e5f1f" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M247 428 q4 -2 8 0" fill="none" stroke="#8e5f1f" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M240 441 q4 3 8 0" fill="none" stroke="#b0622a" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M241 438 h6 v3 q-3 2 -6 0 z" fill="#d9895a"/>
+                    <!-- turban -->
+                    <path d="M223 428 C222 396 232 380 244 378 C256 380 266 396 265 428 Z" fill="url(#turbanGrad)" stroke="#b9832f" stroke-width="1.2"/>
+                    <path d="M223 424 h42" stroke="#f0d38a" stroke-width="2.6" opacity=".85"/>
+                    <path d="M236 404 q12 -10 24 0 q-12 6 -24 0 z" stroke="#f0d38a" stroke-width="1.2" fill="none" opacity=".6"/>
+                    <path d="M244 380 l9 -13 l3 7 l11 -5 l-4 15 z" fill="#f0d38a" stroke="#b9832f" stroke-width="1"/>
+                    <circle cx="255" cy="378" r="3" fill="#e8892a"/>
+                    <!-- necklace -->
+                    <path d="M232 460 q12 8 24 0" fill="none" stroke="#e3ba64" stroke-width="2"/>
+                  </g>
+                </g>
+
+                <!-- ── BRIDE (Bhumi) ── -->
+                <g class="couple-bride">
+                  <g class="couple-figure">
+                    <!-- lehenga skirt -->
+                    <path d="M334 468 C326 538 316 596 310 668 H418 C412 596 402 538 394 468 Z" fill="url(#lehengaGrad)"/>
+                    <path d="M334 468 C326 538 316 596 310 668 H418 C412 596 402 538 394 468 Z" fill="none" stroke="#f0d38a" stroke-width="1.2" opacity=".7"/>
+                    <path d="M322 588 C330 600 356 606 404 588 M326 614 C340 626 362 630 396 616 M330 640 C344 650 364 652 392 642" fill="none" stroke="#e3ba64" stroke-width="1.7" opacity=".85"/>
+                    <path d="M346 468 C343 520 341 560 339 668 M377 468 C380 520 382 560 384 668" stroke="#f0d38a" stroke-width="1" opacity=".5"/>
+                    <!-- choli -->
+                    <path d="M336 468 C335 442 345 428 362 428 C373 428 380 436 382 448 L392 468 Z" fill="#0a4f4b" stroke="#e3ba64" stroke-width="1.2"/>
+                    <path d="M352 428 C352 438 350 452 346 468 M370 428 C371 438 373 452 375 468" stroke="#e3ba64" stroke-width=".8" opacity=".6"/>
+                    <!-- arms -->
+                    <path d="M348 452 C334 480 336 508 352 520" fill="none" stroke="#0e6b69" stroke-width="13" stroke-linecap="round"/>
+                    <path d="M376 452 C388 480 388 508 374 520" fill="none" stroke="#0e6b69" stroke-width="13" stroke-linecap="round"/>
+                    <!-- chooda bangles -->
+                    <circle cx="350" cy="512" r="3" fill="#f0d38a"/><circle cx="354" cy="515" r="3" fill="#e8892a"/><circle cx="358" cy="518" r="3" fill="#f0d38a"/>
+                    <circle cx="378" cy="510" r="3" fill="#f0d38a"/><circle cx="374" cy="514" r="3" fill="#e8892a"/>
+                    <!-- folded hands -->
+                    <ellipse cx="364" cy="522" rx="8" ry="10" fill="#f7cf9a"/>
+                    <!-- neck -->
+                    <rect x="352" y="416" width="14" height="16" rx="6" fill="#e8b063"/>
+                    <!-- face -->
+                    <ellipse cx="359" cy="398" rx="15" ry="19" fill="#f7cf9a" stroke="#d9a066" stroke-width="1"/>
+                    <path d="M347 402 C349 416 356 424 363 422 C357 422 351 414 349 402 Z" fill="#eeb472" opacity=".5"/>
+                    <!-- eyes -->
+                    <circle cx="354" cy="396" r="1.7" fill="#33230f"/>
+                    <circle cx="366" cy="396" r="1.7" fill="#33230f"/>
+                    <path d="M355 392 q4 -2 8 0" fill="none" stroke="#8e5f1f" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M369 392 q-4 -2 -8 0" fill="none" stroke="#8e5f1f" stroke-width="1.2" stroke-linecap="round"/>
+                    <circle cx="359" cy="388" r="2.3" fill="#e8892a"/>
+                    <path d="M356 406 q3 3 6 0" fill="none" stroke="#b0622a" stroke-width="1.3" stroke-linecap="round"/>
+                    <!-- hair + gajra bun -->
+                    <path d="M359 378 C342 378 338 392 338 400" fill="none" stroke="#33230f" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="340" cy="404" r="5" fill="#c96a1a"/><circle cx="335" cy="409" r="4" fill="#e8892a"/><circle cx="343" cy="412" r="4" fill="#c96a1a"/>
+                    <!-- dupatta over head -->
+                    <path d="M338 398 C336 370 346 356 359 354 C374 356 382 372 380 402 L378 432 L368 430 L366 400 Z" fill="#0e6b69" opacity=".92" stroke="#e3ba64" stroke-width="1.2"/>
+                    <path d="M340 396 C340 376 348 362 359 359" fill="none" stroke="#f0d38a" stroke-width="1.5" opacity=".85"/>
+                    <!-- maang tikka -->
+                    <path d="M359 356 v9" stroke="#e3ba64" stroke-width="1.6"/><circle cx="359" cy="365" r="2.2" fill="#e3ba64"/>
+                    <!-- necklace + earrings -->
+                    <path d="M347 424 q12 9 24 0" fill="none" stroke="#e3ba64" stroke-width="2"/>
+                    <circle cx="359" cy="432" r="2.4" fill="#e8892a"/>
+                    <circle cx="345" cy="416" r="2.4" fill="#e3ba64"/>
+                    <circle cx="374" cy="416" r="2.4" fill="#e3ba64"/>
+                    <!-- haathphool -->
+                    <circle cx="352" cy="518" r="2.6" fill="#e3ba64"/><circle cx="356" cy="521" r="2.6" fill="#e3ba64"/><circle cx="376" cy="516" r="2.6" fill="#e3ba64"/>
+                  </g>
+                </g>
+
+                <!-- JAIMALA garland strung between them -->
+                <g class="couple-garland">
+                  <path d="M248 470 C276 502 306 510 334 502 C358 495 372 482 378 468" fill="none" stroke="#0a4f4b" stroke-width="6" opacity=".45"/>
+                  <path d="M248 470 C276 502 306 510 334 502 C358 495 372 482 378 468" fill="none" stroke="#0a4f4b" stroke-width="2.6" opacity=".8"/>
+                  <path d="M248 470 C276 502 306 510 334 502 C358 495 372 482 378 468" fill="none" stroke="#e8892a" stroke-width="3.6"/>
+                  <g fill="#f4a63a">
+                    <circle cx="261" cy="483" r="4.2"/><circle cx="276" cy="495" r="4.2"/><circle cx="293" cy="503" r="4.2"/><circle cx="312" cy="505" r="4.2"/><circle cx="331" cy="501" r="4.2"/><circle cx="350" cy="492" r="4.2"/><circle cx="365" cy="480" r="4.2"/>
+                  </g>
+                  <g fill="#c96a1a">
+                    <circle cx="269" cy="489" r="3.4"/><circle cx="285" cy="500" r="3.4"/><circle cx="303" cy="505" r="3.4"/><circle cx="322" cy="504" r="3.4"/><circle cx="340" cy="497" r="3.4"/><circle cx="357" cy="486" r="3.4"/>
+                  </g>
+                </g>
+
+                <!-- twinkling sparkles -->
+                <path class="couple-spark couple-spark-1" d="M300 342 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#f0d38a"/>
+                <circle class="couple-spark couple-spark-2" cx="264" cy="306" r="3" fill="#fff3dd"/>
+                <circle class="couple-spark couple-spark-3" cx="356" cy="330" r="2.6" fill="#f4a63a"/>
+                <path class="couple-spark couple-spark-4" d="M384 300 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#fff3dd"/>
+
+                <!-- drifting petals -->
+                <ellipse class="couple-petal couple-petal-1" cx="274" cy="600" rx="5.4" ry="3" fill="#f4a63a" transform="rotate(-18 274 600)"/>
+                <ellipse class="couple-petal couple-petal-2" cx="360" cy="622" rx="4.6" ry="2.6" fill="#e8892a" transform="rotate(26 360 622)"/>
+                <ellipse class="couple-petal couple-petal-3" cx="330" cy="650" rx="4.4" ry="2.5" fill="#e98d96" transform="rotate(-6 330 650)"/>
+                <ellipse class="couple-petal couple-petal-4" cx="306" cy="580" rx="4.8" ry="2.8" fill="#f0d38a" transform="rotate(40 306 580)"/>
+              </g>
+
+              <!-- warm tonal overlay + softly fading bottom -->
               <rect x="110" y="90" width="420" height="620" fill="url(#photoWarm)"/>
-              <rect x="120" y="500" width="400" height="204" fill="url(#photoFade)"/>
 
               <!-- diya glow at the threshold -->
               <circle cx="320" cy="678" r="48" fill="url(#sunGlow)" opacity=".8"/>
               <path d="M300 686 C304 698 336 698 340 686 C334 690 306 690 300 686 Z" fill="#e3ba64" stroke="#8e5f1f" stroke-width="1.5"/>
-              <path d="M320 680 C313 671 315 662 320 653 C325 662 327 671 320 680 Z" fill="#f6a83b"/>
-              <path d="M320 678 C317 672 318 666 320 660 C322 666 323 672 320 678 Z" fill="#fff0c9"/>
+              <path class="couple-flame" d="M320 680 C313 671 315 662 320 653 C325 662 327 671 320 680 Z" fill="#f6a83b"/>
+              <path class="couple-flame couple-flame-2" d="M320 678 C317 672 318 666 320 660 C322 666 323 672 320 678 Z" fill="#fff0c9"/>
 
               <!-- petals on floor -->
               <g fill="#f4a63a">
@@ -544,7 +775,7 @@
             <!-- Ganesha medallion -->
             <g>
               <circle cx="320" cy="64" r="46" fill="#0a4f4b" stroke="url(#heroGold)" stroke-width="4"/>
-              <image href="assets/ganesha.jpg" x="282" y="26" width="76" height="76" preserveAspectRatio="xMidYMid slice" clip-path="url(#ganeshaClip)"/>
+              <use href="#icon-ganesha" x="282" y="26" width="76" height="76" clip-path="url(#ganeshaClip)"/>
               <circle cx="320" cy="64" r="38" fill="none" stroke="#e3ba64" stroke-width="1.5" opacity=".75"/>
             </g>
 
@@ -574,8 +805,9 @@
         <div class="invocation__art" data-reveal="zoom">
           <div class="invocation__halo" aria-hidden="true"></div>
           <div class="invocation__ring" aria-hidden="true"></div>
-          <figure class="invocation__murti">
-            <img src="assets/ganesha.jpg" alt="Lord Ganesha" width="1100" height="1100">
+          <div class="invocation__ring invocation__ring--reverse" aria-hidden="true"></div>
+          <figure class="invocation__murti" role="img" aria-label="An illustration of Lord Ganesha">
+            <svg class="invocation__murti-art" viewBox="0 0 200 200" aria-hidden="true"><use href="#icon-ganesha"/></svg>
           </figure>
           <span class="invocation__lotus invocation__lotus--left" aria-hidden="true" data-parallax="0.06">
             <svg viewBox="0 0 120 80"><use href="#icon-lotus"/></svg>
@@ -716,61 +948,18 @@
       </div>
     </section>
 
-    <!-- ══════════════════ CELEBRATIONS OVERVIEW ══════════════════ -->
-    <section class="section celebrations" id="events">
-      <div class="celebrations__pattern" aria-hidden="true"></div>
-      <div class="container">
-        <header class="section-head">
-          <p class="kicker" data-reveal="fade-up">Shubh Avsar</p>
-          <h2 class="section-title" data-reveal="title">The <em>Celebrations</em></h2>
-          <div class="ornament-divider" data-reveal="fade-up" aria-hidden="true">
-            <span></span><svg viewBox="0 0 120 80"><use href="#icon-lotus"/></svg><span></span>
-          </div>
-          <p class="section-lead" data-reveal="fade-up">Four days of tradition, warmth and joy — from the Ganesh Sthapana to the reception. You and your family are cordially invited to all the celebrations.</p>
-        </header>
-
-        <div class="celebrations__days">
-          <a class="day-card" href="#ganesh-sthapana" data-reveal="fade-up">
-            <p class="day-card__chip">Day 1 · Wednesday, 27 January</p>
-            <h3>Ganesh Sthapana &amp; Raas Garba</h3>
-            <ul>
-              <li><span>8:00 AM</span> Ganesh Sthapana &amp; Mandap Muhurat</li>
-              <li><span>10:00 AM</span> Grah Shanti</li>
-              <li><span>5:00 PM</span> Patle Besvanu Muhurat</li>
-              <li><span>9:00 PM</span> Raas Garba</li>
-            </ul>
-          </a>
-          <a class="day-card" href="#haldi" data-reveal="fade-up" style="--delay:.08s">
-            <p class="day-card__chip">Day 2 · Thursday, 28 January</p>
-            <h3>Haldi &amp; Jaan Prasthan</h3>
-            <ul>
-              <li><span>10:30 AM</span> Haldi Ceremony</li>
-              <li><span>11:00 PM</span> Jaan Prasthan · Departure</li>
-            </ul>
-          </a>
-          <a class="day-card" href="#hasta-melap" data-reveal="fade-up" style="--delay:.16s">
-            <p class="day-card__chip">Day 3 · Friday, 29 January</p>
-            <h3>Hasta Melap · Shubh Vivah</h3>
-            <ul>
-              <li><span>10:00 AM</span> The Wedding Ritual · Seven Vows</li>
-            </ul>
-          </a>
-          <a class="day-card" href="#reception" data-reveal="fade-up" style="--delay:.24s">
-            <p class="day-card__chip">Day 4 · Saturday, 30 January</p>
-            <h3>Reception Dinner</h3>
-            <ul>
-              <li><span>7:00 PM</span> Satkar Bhoj · Paliba Farm</li>
-            </ul>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════════════ EVENT PANELS (immersive, each with its own animated background) ══════════════════ -->
+    <!-- ══════════════════ EVENT PANELS (immersive, one per event — shown separately) ══════════════════ -->
 
     <!-- 01 · Ganesh Sthapana & Mandap Muhurat — sunrise garden, incense smoke -->
     <section class="event-panel event-panel--sunrise" id="ganesh-sthapana">
       <div class="fx fx--smoke" data-fx="smoke" aria-hidden="true"><canvas class="fx-canvas"></canvas></div>
+      <div class="event-panel__decor decor-sunrise" aria-hidden="true">
+        <span class="decor-wrap decor-sunrise__wrap">
+          <span class="decor-sun"></span>
+          <span class="decor-rays"></span>
+        </span>
+        <span class="decor-diyas"></span>
+      </div>
       <div class="event-panel__mandala" data-mandala="event1" aria-hidden="true"></div>
       <div class="event-panel__veil" aria-hidden="true"></div>
       <div class="container event-panel__inner">
@@ -786,6 +975,13 @@
     <!-- 02 · Grah Shanti — celestial garden, orbiting planets -->
     <section class="event-panel event-panel--dusk" id="grah-shanti">
       <div class="fx fx--orbit" data-fx="orbit" aria-hidden="true"><canvas class="fx-canvas"></canvas></div>
+      <div class="event-panel__decor decor-cosmos" aria-hidden="true">
+        <span class="decor-wrap decor-cosmos__wrap">
+          <span class="decor-moon"></span>
+        </span>
+        <span class="decor-stars decor-stars--many"></span>
+        <span class="decor-zodiac"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6"/><g fill="currentColor" opacity=".8"><circle cx="100" cy="16" r="2"/><circle cx="100" cy="184" r="2"/><circle cx="16" cy="100" r="2"/><circle cx="184" cy="100" r="2"/><circle cx="42" cy="42" r="2"/><circle cx="158" cy="42" r="2"/><circle cx="42" cy="158" r="2"/><circle cx="158" cy="158" r="2"/></g></svg></span>
+      </div>
       <div class="event-panel__veil" aria-hidden="true"></div>
       <div class="container event-panel__inner event-panel__inner--alt">
         <p class="day-chip day-chip--alt">Day 1 · Wednesday, 27 January 2027</p>
@@ -800,6 +996,13 @@
     <!-- 03 · Patle Besvanu Muhurat — golden hour, steam -->
     <section class="event-panel event-panel--golden" id="patle-besvanu">
       <div class="fx fx--steam" data-fx="steam" aria-hidden="true"><canvas class="fx-canvas"></canvas></div>
+      <div class="event-panel__decor decor-golden" aria-hidden="true">
+        <span class="decor-wrap decor-golden__wrap">
+          <span class="decor-low-sun"></span>
+        </span>
+        <span class="decor-haze"></span>
+        <span class="decor-baskets" aria-hidden="true"><i></i><i></i></span>
+      </div>
       <div class="event-panel__veil" aria-hidden="true"></div>
       <div class="container event-panel__inner">
         <p class="day-chip">Day 1 · Wednesday, 27 January 2027</p>
@@ -814,6 +1017,10 @@
     <!-- 04 · Raas Garba — night, dandiya + pulsing rings -->
     <section class="event-panel event-panel--garba" id="raas-garba">
       <div class="fx fx--bokeh" data-fx="bokeh" aria-hidden="true"><canvas class="fx-canvas"></canvas></div>
+      <div class="event-panel__decor decor-garba" aria-hidden="true">
+        <span class="decor-garba-ring"><i></i><i></i><i></i></span>
+        <span class="decor-diyas"></span>
+      </div>
       <div class="event-panel__dandiya" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#icon-dandiya"/></svg></div>
       <div class="event-panel__rings" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="event-panel__veil" aria-hidden="true"></div>
@@ -830,6 +1037,12 @@
     <!-- 05 · Haldi — turmeric sunburst, rising turmeric dust -->
     <section class="event-panel event-panel--haldi" id="haldi">
       <div class="fx fx--dust" data-fx="dust" aria-hidden="true"><canvas class="fx-canvas"></canvas></div>
+      <div class="event-panel__decor decor-haldi" aria-hidden="true">
+        <span class="decor-wrap decor-haldi__wrap">
+          <span class="decor-turmeric"></span>
+        </span>
+        <span class="decor-petal-band"></span>
+      </div>
       <div class="event-panel__rays" aria-hidden="true"></div>
       <div class="event-panel__veil" aria-hidden="true"></div>
       <div class="container event-panel__inner">
@@ -845,6 +1058,77 @@
     <!-- 06 · Jaan Prasthan — midnight garden, torches + procession lights -->
     <section class="event-panel event-panel--midnight" id="jaan-prasthan">
       <div class="fx fx--firefly" data-fx="firefly" aria-hidden="true"><canvas class="fx-canvas"></canvas></div>
+      <div class="event-panel__decor decor-midnight" aria-hidden="true">
+        <span class="decor-wrap decor-midnight__wrap">
+          <span class="decor-crescent"></span>
+        </span>
+        <span class="decor-stars decor-stars--many"></span>
+        <svg class="decor-procession" viewBox="0 0 1400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <g class="decor-procession__troupe">
+            <g transform="translate(60 0)">
+              <circle cx="40" cy="34" r="9" fill="#03211f"/>
+              <path d="M24 58 L56 58 L62 138 L18 138 Z" fill="#063a37"/>
+              <path d="M32 58 L30 120 M48 58 L50 120" stroke="#03211f" stroke-width="3"/>
+              <path d="M40 46 V8" stroke="#3b2b1c" stroke-width="2.4"/>
+              <circle cx="40" cy="6" r="6" fill="#f0c878"/>
+              <circle cx="40" cy="6" r="11" fill="#f0c878" opacity=".35"/>
+            </g>
+            <g transform="translate(230 0)">
+              <circle cx="40" cy="34" r="9" fill="#03211f"/>
+              <path d="M24 58 L56 58 L62 138 L18 138 Z" fill="#063a37"/>
+              <path d="M32 58 L30 120 M48 58 L50 120" stroke="#03211f" stroke-width="3"/>
+              <path d="M26 44 L14 16 M54 44 L66 16" stroke="#3b2b1c" stroke-width="2.4"/>
+              <circle cx="14" cy="14" r="5" fill="#f4a63a"/><circle cx="66" cy="14" r="5" fill="#f4a63a"/>
+            </g>
+            <g transform="translate(400 0)">
+              <circle cx="40" cy="30" r="9" fill="#03211f"/>
+              <path d="M24 56 L56 56 L62 138 L18 138 Z" fill="#0a4f4b"/>
+              <path d="M32 56 L30 120 M48 56 L50 120" stroke="#03211f" stroke-width="3"/>
+              <path d="M40 42 V10" stroke="#3b2b1c" stroke-width="2.4"/>
+              <circle cx="40" cy="8" r="6" fill="#f6cd7e"/>
+              <circle cx="40" cy="8" r="11" fill="#f6cd7e" opacity=".3"/>
+            </g>
+            <g transform="translate(570 0)">
+              <circle cx="40" cy="34" r="9" fill="#03211f"/>
+              <path d="M24 58 L56 58 L62 138 L18 138 Z" fill="#063a37"/>
+              <path d="M32 58 L30 120 M48 58 L50 120" stroke="#03211f" stroke-width="3"/>
+              <path d="M26 44 L14 16 M54 44 L66 16" stroke="#3b2b1c" stroke-width="2.4"/>
+              <circle cx="14" cy="14" r="5" fill="#f0c878"/><circle cx="66" cy="14" r="5" fill="#f0c878"/>
+            </g>
+            <g transform="translate(740 0)">
+              <circle cx="40" cy="30" r="9" fill="#03211f"/>
+              <path d="M24 56 L56 56 L62 138 L18 138 Z" fill="#0a4f4b"/>
+              <path d="M32 56 L30 120 M48 56 L50 120" stroke="#03211f" stroke-width="3"/>
+              <path d="M40 42 V8" stroke="#3b2b1c" stroke-width="2.4"/>
+              <circle cx="40" cy="6" r="6" fill="#f4a63a"/>
+              <circle cx="40" cy="6" r="11" fill="#f4a63a" opacity=".3"/>
+            </g>
+            <g transform="translate(910 0)">
+              <circle cx="40" cy="34" r="9" fill="#03211f"/>
+              <path d="M24 58 L56 58 L62 138 L18 138 Z" fill="#063a37"/>
+              <path d="M32 58 L30 120 M48 58 L50 120" stroke="#03211f" stroke-width="3"/>
+              <path d="M26 44 L14 16 M54 44 L66 16" stroke="#3b2b1c" stroke-width="2.4"/>
+              <circle cx="14" cy="14" r="5" fill="#f6cd7e"/><circle cx="66" cy="14" r="5" fill="#f6cd7e"/>
+            </g>
+            <g transform="translate(1080 0)">
+              <circle cx="40" cy="30" r="9" fill="#03211f"/>
+              <path d="M24 56 L56 56 L62 138 L18 138 Z" fill="#0a4f4b"/>
+              <path d="M32 56 L30 120 M48 56 L50 120" stroke="#03211f" stroke-width="3"/>
+              <path d="M40 42 V10" stroke="#3b2b1c" stroke-width="2.4"/>
+              <circle cx="40" cy="8" r="6" fill="#f0c878"/>
+              <circle cx="40" cy="8" r="11" fill="#f0c878" opacity=".3"/>
+            </g>
+            <g transform="translate(1250 0)">
+              <circle cx="40" cy="34" r="9" fill="#03211f"/>
+              <path d="M24 58 L56 58 L62 138 L18 138 Z" fill="#063a37"/>
+              <path d="M32 58 L30 120 M48 58 L50 120" stroke="#03211f" stroke-width="3"/>
+              <path d="M40 46 V8" stroke="#3b2b1c" stroke-width="2.4"/>
+              <circle cx="40" cy="6" r="6" fill="#f4a63a"/>
+              <circle cx="40" cy="6" r="11" fill="#f4a63a" opacity=".3"/>
+            </g>
+          </g>
+        </svg>
+      </div>
       <div class="event-panel__torches" aria-hidden="true">
         <span class="torch"><i class="torch__flame"></i></span>
         <span class="torch"><i class="torch__flame"></i></span>
@@ -865,6 +1149,15 @@
     <!-- 07 · Hasta Melap / Shubh Vivah — sacred fire, embers -->
     <section class="event-panel event-panel--fire" id="hasta-melap">
       <div class="fx fx--ember" data-fx="ember" aria-hidden="true"><canvas class="fx-canvas"></canvas></div>
+      <div class="event-panel__decor decor-fire" aria-hidden="true">
+        <span class="decor-havan">
+          <span class="decor-havan__glow"></span>
+          <span class="decor-havan__flame fl-1"></span>
+          <span class="decor-havan__flame fl-2"></span>
+          <span class="decor-havan__flame fl-3"></span>
+          <span class="decor-havan__bowl"></span>
+        </span>
+      </div>
       <div class="event-panel__fire-glow" aria-hidden="true"></div>
       <div class="event-panel__mandala event-panel__mandala--bright" data-mandala="event7" aria-hidden="true"></div>
       <div class="event-panel__veil" aria-hidden="true"></div>
@@ -885,6 +1178,12 @@
     <!-- 08 · Reception Dinner — elegant night garden, bokeh -->
     <section class="event-panel event-panel--gala" id="reception">
       <div class="fx fx--bokeh" data-fx="bokeh" aria-hidden="true"><canvas class="fx-canvas"></canvas></div>
+      <div class="event-panel__decor decor-gala" aria-hidden="true">
+        <svg class="decor-coupe" viewBox="0 0 64 64"><use href="#icon-glass"/></svg>
+        <span class="decor-palm decor-palm--l"></span>
+        <span class="decor-palm decor-palm--r"></span>
+        <span class="decor-sparkles"></span>
+      </div>
       <div class="event-panel__string-lights" aria-hidden="true"></div>
       <div class="event-panel__veil" aria-hidden="true"></div>
       <div class="container event-panel__inner event-panel__inner--alt">
@@ -1222,8 +1521,8 @@
   <footer class="site-footer">
     <div class="site-footer__mandala" data-mandala="footer" aria-hidden="true"></div>
     <div class="container site-footer__inner">
-      <span class="site-footer__ganesha">
-        <img src="assets/ganesha.jpg" alt="Lord Ganesha" width="1100" height="1100">
+      <span class="site-footer__ganesha" role="img" aria-label="An illustration of Lord Ganesha">
+        <svg class="site-footer__ganesha-art" viewBox="0 0 200 200" aria-hidden="true"><use href="#icon-ganesha"/></svg>
       </span>
       <p class="site-footer__shloka" lang="gu">॥ શુભ વિવાહ ॥</p>
       <p class="site-footer__names">Sahil <span>&amp;</span> Bhumi</p>
@@ -1241,7 +1540,6 @@
         <a href="#home" class="btn btn--ghost btn--small">Back to Top ↑</a>
       </div>
       <p class="site-footer__credit">Crafted with love, marigolds &amp; a little bit of magic.</p>
-      <p class="site-footer__photo-credit">Couple photograph: <a href="https://commons.wikimedia.org/wiki/File:Happiest_moment_on_wedding_day.jpg" target="_blank" rel="noopener">Aman Agrahari</a> · CC BY-SA 4.0</p>
     </div>
   </footer>
 
