@@ -1,601 +1,442 @@
 /* ═══════════════════════════════════════════════════════════════
-   SAHIL & BHUMI — WEDDING INVITATION
-   Vanilla JS: preloader, generated mandalas & toran, reveals,
-   parallax, countdown, timeline, mobile menu, RSVP, petals, ICS.
+   SAHIL ♥ BHUMI — "GARDEN OF GODS" WEDDING INVITATION
+   Vanilla JS: preloader, generated mandalas & marigold toran,
+   scroll reveals, countdown, ICS calendar, RSVP, petals,
+   parallax, and the SectionFX engine (per-event backgrounds).
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
+  /* JS is alive — switch off the no-JS fallback (hero visibility, etc.) */
+  document.documentElement.classList.remove('no-js');
+
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let fontsSettled = false;
 
-  /* ───────────── GENERATED SVG: MANDALA ───────────── */
-  function petalPath(rIn, rOut, halfW) {
-    const h = rOut - rIn;
-    const cx = 300;
-    return (
-      `M ${cx} ${300 - rIn} ` +
-      `C ${cx + halfW} ${300 - rIn - h * 0.38}, ${cx + halfW * 0.84} ${300 - rOut + h * 0.2}, ${cx} ${300 - rOut} ` +
-      `C ${cx - halfW * 0.84} ${300 - rOut + h * 0.2}, ${cx - halfW} ${300 - rIn - h * 0.38}, ${cx} ${300 - rIn} Z`
-    );
-  }
+  /* ── tiny helpers ─────────────────────────────────────────── */
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pad2 = (n) => String(n).padStart(2, '0');
 
+  /* ══════════════════════════════════════════════════════════════
+     MANDALA GENERATOR — builds an SVG mandala inside a host element
+     ══════════════════════════════════════════════════════════════ */
   function buildMandala(host, opts) {
     if (!host) return;
     opts = opts || {};
     const petals = opts.petals || 24;
-    const midPetals = opts.mid || 16;
-    const innerPetals = opts.inner || 12;
-    const parts = [];
+    const NS = 'http://www.w3.org/2000/svg';
+    host.innerHTML = '';
 
-    parts.push('<svg viewBox="0 0 600 600" aria-hidden="true" focusable="false">');
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 400 400');
+    svg.setAttribute('class', 'mandala');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.style.width = '100%';
+    svg.style.height = '100%';
+    svg.style.display = 'block';
+    svg.style.overflow = 'visible';
+    svg.style.transformOrigin = '50% 50%';
+    svg.style.animation = 'spin ' + (opts.spin || 140) + 's linear infinite';
 
-    /* outer rings */
-    parts.push('<circle cx="300" cy="300" r="288" fill="none" stroke="currentColor" stroke-width="1.6" class="m-draw" pathLength="1" style="--delay:0s"/>');
-    parts.push('<circle cx="300" cy="300" r="278" fill="none" stroke="currentColor" stroke-width=".9" class="m-draw" pathLength="1" style="--delay:.12s" opacity=".7"/>');
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('fill', 'none');
+    g.setAttribute('stroke', 'currentColor');
+    g.setAttribute('stroke-width', '1');
+    svg.appendChild(g);
 
-    /* outer petals */
+    function add(tag, attrs, parent) {
+      const el = document.createElementNS(NS, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      (parent || g).appendChild(el);
+      return el;
+    }
+    function petalGroup(angle) {
+      const pg = document.createElementNS(NS, 'g');
+      pg.setAttribute('transform', 'rotate(' + angle + ' 200 200)');
+      g.appendChild(pg);
+      return pg;
+    }
+
+    // rings
+    add('circle', { cx: 200, cy: 200, r: 190, 'stroke-width': 1.1, opacity: .5 });
+    add('circle', { cx: 200, cy: 200, r: 182, 'stroke-width': .7, 'stroke-dasharray': '2 7', opacity: .55 });
+    add('circle', { cx: 200, cy: 200, r: 151, 'stroke-width': .8, opacity: .45 });
+    add('circle', { cx: 200, cy: 200, r: 143, 'stroke-width': .6, 'stroke-dasharray': '1 5', opacity: .5 });
+
+    // outer petal ring
     for (let i = 0; i < petals; i++) {
-      const a = (i * 360) / petals;
-      const d = (0.1 + i * (1.0 / petals)).toFixed(3);
-      parts.push(
-        `<path d="${petalPath(234, 274, 17)}" transform="rotate(${a.toFixed(2)} 300 300)" ` +
-        `fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" class="m-draw" pathLength="1" style="--delay:${d}s"/>`
-      );
-      const aDot = a + 180 / petals;
-      parts.push(
-        `<circle cx="300" cy="226" r="3.2" transform="rotate(${aDot.toFixed(2)} 300 300)" ` +
-        `fill="currentColor" class="m-fill" style="--delay:${(0.9 + i * 0.012).toFixed(3)}s" opacity=".5"/>`
-      );
+      const pg = petalGroup((i * 360) / petals);
+      add('path', { d: 'M200 22 C215 52 215 82 200 112 C185 82 185 52 200 22 Z', 'stroke-width': .9, opacity: .55 }, pg);
+      add('path', { d: 'M200 38 C209 56 209 78 200 94 C191 78 191 56 200 38 Z', fill: 'currentColor', stroke: 'none', opacity: .09 }, pg);
+      add('circle', { cx: 200, cy: 15, r: 2.2, fill: 'currentColor', stroke: 'none', opacity: .55 }, pg);
+      add('circle', { cx: 200, cy: 126, r: 1.4, fill: 'currentColor', stroke: 'none', opacity: .45 }, pg);
     }
 
-    parts.push('<circle cx="300" cy="300" r="222" fill="none" stroke="currentColor" stroke-width="1.2" class="m-draw" pathLength="1" style="--delay:.3s"/>');
-    parts.push('<circle cx="300" cy="300" r="214" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2 8" class="m-fill" style="--delay:1.1s" opacity=".55"/>');
-
-    /* middle petals */
-    for (let i = 0; i < midPetals; i++) {
-      const a = (i * 360) / midPetals + 360 / (midPetals * 2);
-      const d = (0.4 + i * (0.9 / midPetals)).toFixed(3);
-      const dPath = petalPath(168, 212, 19);
-      parts.push(
-        `<path d="${dPath}" transform="rotate(${a.toFixed(2)} 300 300)" fill="currentColor" fill-opacity=".07" ` +
-        `stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" class="m-draw" pathLength="1" style="--delay:${d}s"/>`
-      );
-      parts.push(
-        `<path d="${dPath}" transform="rotate(${a.toFixed(2)} 300 300)" fill="currentColor" ` +
-        `class="m-fill" style="--delay:${(1.2 + i * 0.02).toFixed(3)}s" opacity=".13"/>`
-      );
+    // 12 inner petals
+    for (let i = 0; i < 12; i++) {
+      const pg = petalGroup((i * 360) / 12 + 15);
+      add('path', { d: 'M200 76 C226 106 226 148 200 188 C174 148 174 106 200 76 Z', 'stroke-width': 1, opacity: .42 }, pg);
+      add('path', { d: 'M200 102 C211 120 211 146 200 170 C189 146 189 120 200 102 Z', fill: 'currentColor', stroke: 'none', opacity: .07 }, pg);
+      add('path', { d: 'M200 76 C200 112 200 150 200 188', 'stroke-width': .5, opacity: .35 }, pg);
     }
 
-    parts.push('<circle cx="300" cy="300" r="160" fill="none" stroke="currentColor" stroke-width="1.1" class="m-draw" pathLength="1" style="--delay:.6s"/>');
+    add('circle', { cx: 200, cy: 200, r: 70, 'stroke-width': 1, opacity: .5 });
+    add('circle', { cx: 200, cy: 200, r: 62, 'stroke-width': .6, 'stroke-dasharray': '1 4', opacity: .5 });
 
-    /* inner petals */
-    for (let i = 0; i < innerPetals; i++) {
-      const a = (i * 360) / innerPetals;
-      const d = (0.65 + i * 0.02).toFixed(3);
-      const dPath = petalPath(98, 156, 18);
-      parts.push(
-        `<path d="${dPath}" transform="rotate(${a.toFixed(2)} 300 300)" fill="currentColor" fill-opacity=".05" ` +
-        `stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" class="m-draw" pathLength="1" style="--delay:${d}s"/>`
-      );
-      parts.push(
-        `<path d="${dPath}" transform="rotate(${a.toFixed(2)} 300 300)" fill="currentColor" ` +
-        `class="m-fill" style="--delay:${(1.35 + i * 0.025).toFixed(3)}s" opacity=".1"/>`
-      );
-    }
-
-    parts.push('<circle cx="300" cy="300" r="90" fill="none" stroke="currentColor" stroke-width="1" class="m-draw" pathLength="1" style="--delay:.8s"/>');
-
-    /* centre lotus */
+    // 8 lotus petals inside
     for (let i = 0; i < 8; i++) {
-      const a = i * 45;
-      parts.push(
-        `<path d="${petalPath(24, 78, 14)}" transform="rotate(${a} 300 300)" fill="currentColor" fill-opacity=".06" ` +
-        `stroke="currentColor" stroke-width="1" stroke-linejoin="round" class="m-draw" pathLength="1" style="--delay:${(0.82 + i * 0.025).toFixed(3)}s"/>`
-      );
+      const pg = petalGroup((i * 360) / 8);
+      add('path', { d: 'M200 146 C215 164 215 188 200 208 C185 188 185 164 200 146 Z', 'stroke-width': .9, opacity: .5 }, pg);
+      add('circle', { cx: 200, cy: 142, r: 1.6, fill: 'currentColor', stroke: 'none', opacity: .5 }, pg);
     }
-    parts.push('<circle cx="300" cy="300" r="62" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="3 7" class="m-fill" style="--delay:1.5s" opacity=".5"/>');
-    parts.push('<circle cx="300" cy="300" r="16" fill="currentColor" class="m-fill" style="--delay:1.5s" opacity=".3"/>');
 
-    parts.push('</svg>');
-    host.innerHTML = parts.join('');
+    add('circle', { cx: 200, cy: 200, r: 26, 'stroke-width': 1, opacity: .6 });
+    add('circle', { cx: 200, cy: 200, r: 10, fill: 'currentColor', stroke: 'none', opacity: .1 });
+    add('circle', { cx: 200, cy: 200, r: 3.4, fill: 'currentColor', stroke: 'none', opacity: .55 });
+
+    host.appendChild(svg);
   }
 
-  /* ───────────── GENERATED SVG: TORAN (MARIGOLD SWAGS) ───────────── */
-  function quadPoint(x0, y0, cx, cy, x1, y1, t) {
-    const mt = 1 - t;
-    return [
-      mt * mt * x0 + 2 * mt * t * cx + t * t * x1,
-      mt * mt * y0 + 2 * mt * t * cy + t * t * y1
-    ];
-  }
-  function quadAngle(x0, y0, cx, cy, x1, y1, t) {
-    const dx = 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx);
-    const dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy);
-    return (Math.atan2(dy, dx) * 180) / Math.PI;
+  function initMandalas() {
+    document.querySelectorAll('[data-mandala], #preloaderMandala').forEach(function (host) {
+      const variant = host.dataset.mandala;
+      buildMandala(host, {
+        petals: variant === 'menu' ? 16 : variant === 'event1' || variant === 'event7' ? 28 : 24,
+        spin: variant === 'menu' ? 200 : 140
+      });
+    });
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     TORAN — marigold & emerald swag hanging across the hero
+     ══════════════════════════════════════════════════════════════ */
   function buildToran() {
     const host = document.getElementById('toran');
     if (!host) return;
-    const W = 1440;
-    const swags = 6;
-    const sw = W / swags;
-    const flowerColors = ['#e8892a', '#f4a63a', '#d9741c', '#f6b24a'];
-    const out = [];
+    host.innerHTML = '';
 
-    out.push('<svg viewBox="0 0 1440 190" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">');
-    out.push('<defs><linearGradient id="toranRod" x1="0" y1="0" x2="1" y2="0">');
-    out.push('<stop offset="0" stop-color="#7d4f19"/><stop offset=".5" stop-color="#f7e3a6"/><stop offset="1" stop-color="#7d4f19"/>');
-    out.push('</linearGradient></defs>');
-    out.push('<rect x="0" y="0" width="1440" height="11" fill="url(#toranRod)"/>');
-    out.push('<rect x="0" y="11" width="1440" height="3" fill="#651125" opacity=".7"/>');
+    const rod = document.createElement('div');
+    rod.className = 'toran__rod';
+    host.appendChild(rod);
 
-    for (let sIdx = 0; sIdx < swags; sIdx++) {
-      const x0 = sIdx * sw;
-      const x1 = x0 + sw;
-      const cx = x0 + sw / 2;
-      const bottomY = 122 + (sIdx % 2 ? 7 : 0);
-      const ctrlY = 2 * bottomY - 12;
-      const dur = (5.4 + (sIdx % 3) * 0.7).toFixed(2);
-      const delay = (sIdx * 0.28).toFixed(2);
+    const strands = document.createElement('div');
+    strands.className = 'toran__strands';
 
-      out.push(`<g class="toran__swag" style="--dur:${dur}s;--delay:${delay}s">`);
-      out.push(`<path d="M ${x0} 12 Q ${cx} ${ctrlY} ${x1} 12" fill="none" stroke="#d2a04a" stroke-width="2.6" stroke-linecap="round"/>`);
-      out.push(`<path d="M ${x0} 14 Q ${cx} ${ctrlY + 5} ${x1} 14" fill="none" stroke="#8e5f1f" stroke-width="1" opacity=".6"/>`);
+    const N = window.innerWidth < 640 ? 9 : 15;
+    for (let i = 0; i < N; i++) {
+      const left = 4 + (i * 92) / (N - 1);
+      const len = 3 + Math.round(Math.abs(Math.sin(i * 1.7)) * 4) + (i % 3 === 0 ? 2 : 0);
+      const fs = 13 + Math.round(Math.abs(Math.cos(i * 2.1)) * 7);
 
-      /* mango leaves tucked along the string */
-      [0.175, 0.395, 0.615, 0.835].forEach(function (t, li) {
-        const p = quadPoint(x0, 12, cx, ctrlY, x1, 12, t);
-        const ang = quadAngle(x0, 12, cx, ctrlY, x1, 12, t);
-        out.push(
-          `<ellipse cx="${p[0].toFixed(1)}" cy="${(p[1] + 7).toFixed(1)}" rx="11" ry="4.6" ` +
-          `transform="rotate(${ang.toFixed(1)} ${p[0].toFixed(1)} ${(p[1] + 7).toFixed(1)})" ` +
-          `fill="${li % 2 ? '#2f6b3a' : '#3d8048'}" stroke="#1f4a29" stroke-width=".8" opacity=".92"/>`
-        );
-      });
+      const strand = document.createElement('div');
+      strand.className = 'toran__strand';
+      strand.style.left = left + '%';
+      strand.style.setProperty('--fs', fs + 'px');
+      strand.style.setProperty('--sway', (4 + (i % 4) * 0.7) + 's');
+      strand.style.setProperty('--delay', (-(i * 0.37)) + 's');
 
-      /* marigold flowers */
-      [0.1, 0.21, 0.32, 0.43, 0.57, 0.68, 0.79, 0.9].forEach(function (t, fi) {
-        const p = quadPoint(x0, 12, cx, ctrlY, x1, 12, t);
-        const col = flowerColors[(sIdx * 2 + fi) % flowerColors.length];
-        const r = 9.4 + ((sIdx + fi) % 3) * 1.2;
-        const rot = (sIdx * 23 + fi * 41) % 360;
-        out.push(`<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${rot})">`);
-        /* little leaf behind */
-        out.push('<ellipse cx="0" cy="-2" rx="14" ry="6" fill="#2f6b3a" opacity=".75"/>');
-        out.push(`<circle r="${r.toFixed(1)}" fill="${col}" stroke="#b85f14" stroke-width="1"/>`);
-        out.push(`<circle r="${(r * 0.62).toFixed(1)}" fill="#f7b64d" opacity=".6"/>`);
-        out.push(`<circle r="${(r * 0.3).toFixed(1)}" fill="#a34a10" opacity=".9"/>`);
-        out.push('</g>');
-      });
+      const string = document.createElement('span');
+      string.className = 'toran__string';
+      string.style.left = '50%';
+      strand.appendChild(string);
 
-      /* centre tassel */
-      const cyB = bottomY + 4;
-      out.push(`<line x1="${cx}" y1="${cyB}" x2="${cx}" y2="${cyB + 26}" stroke="#d2a04a" stroke-width="2"/>`);
-      out.push(`<circle cx="${cx}" cy="${cyB + 32}" r="5.5" fill="#e3ba64" stroke="#8e5f1f" stroke-width="1"/>`);
-      out.push(`<path d="M ${cx - 8} ${cyB + 40} Q ${cx} ${cyB + 56} ${cx + 8} ${cyB + 40} Z" fill="#b9832f" stroke="#7d4f19" stroke-width="1"/>`);
-      out.push(`<circle cx="${cx}" cy="${cyB + 61}" r="3" fill="#f0d38a"/>`);
-      out.push(`<path d="M ${cx - 4} ${cyB + 66} L ${cx} ${cyB + 78} L ${cx + 4} ${cyB + 66} Z" fill="#e8892a"/>`);
-
-      /* gold medallion at each swag joint */
-      out.push(`<circle cx="${x0}" cy="12" r="8" fill="#e3ba64" stroke="#8e5f1f" stroke-width="1.2"/>`);
-      out.push(`<circle cx="${x0}" cy="12" r="3" fill="#651125"/>`);
-      if (sIdx === swags - 1) {
-        out.push(`<circle cx="${x1}" cy="12" r="8" fill="#e3ba64" stroke="#8e5f1f" stroke-width="1.2"/>`);
-        out.push(`<circle cx="${x1}" cy="12" r="3" fill="#651125"/>`);
+      for (let j = 0; j < len; j++) {
+        const f = document.createElement('span');
+        const r = (i + j) % 5;
+        f.className = 'toran__flower' +
+          (r === 2 ? ' toran__flower--alt' : r === 4 ? ' toran__flower--leaf' : '');
+        strand.appendChild(f);
       }
-      out.push('</g>');
+      strands.appendChild(strand);
     }
-
-    out.push('</svg>');
-    host.innerHTML = out.join('');
+    host.appendChild(strands);
   }
 
-  /* ───────────── HERO STARS ───────────── */
+  /* ══════════════════════════════════════════════════════════════
+     HERO STARS
+     ══════════════════════════════════════════════════════════════ */
   function buildStars() {
     const host = document.getElementById('heroStars');
     if (!host) return;
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < 32; i++) {
+    host.innerHTML = '';
+    const n = window.innerWidth < 700 ? 18 : 36;
+    for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
       s.className = 'star';
-      const size = (2 + Math.random() * 2.2).toFixed(1);
-      s.style.left = (Math.random() * 100).toFixed(2) + '%';
-      s.style.top = (Math.random() * 82).toFixed(2) + '%';
+      const size = 1 + Math.random() * 2.4;
       s.style.width = size + 'px';
       s.style.height = size + 'px';
-      s.style.setProperty('--dur', (2.4 + Math.random() * 3.4).toFixed(2) + 's');
-      s.style.setProperty('--delay', (Math.random() * 4.5).toFixed(2) + 's');
-      frag.appendChild(s);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.top = (Math.random() * 70) + '%';
+      s.style.setProperty('--dur', (2.6 + Math.random() * 3.4) + 's');
+      s.style.setProperty('--delay', (-Math.random() * 5) + 's');
+      s.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2);
+      host.appendChild(s);
     }
-    host.appendChild(frag);
   }
 
-  /* ───────────── SCROLL REVEALS + TITLE WORD SPLIT ───────────── */
-  function splitIntoWords(node, target) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const parts = node.textContent.split(/\s+/).filter(Boolean);
-      parts.forEach(function (part, idx) {
-        if (idx > 0) target.appendChild(document.createTextNode(' '));
-        const word = document.createElement('span');
-        word.className = 'word';
-        const inner = document.createElement('span');
-        inner.className = 'word__inner';
-        inner.textContent = part;
-        word.appendChild(inner);
-        target.appendChild(word);
-      });
-      if (/\s$/.test(node.textContent) && parts.length) {
-        target.appendChild(document.createTextNode(' '));
+  /* ══════════════════════════════════════════════════════════════
+     WORD SPLITTING + SCROLL REVEALS
+     ══════════════════════════════════════════════════════════════ */
+  function splitIntoWords(el) {
+    if (!el || el.dataset.split === 'done') return;
+    let idx = 0;
+
+    function splitNode(node) {
+      if (node.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (!part.trim()) {
+            frag.appendChild(document.createTextNode(' '));
+            return;
+          }
+          const w = document.createElement('span');
+          w.className = 'word';
+          const inner = document.createElement('span');
+          inner.className = 'word__inner';
+          inner.style.setProperty('--i', idx++);
+          inner.textContent = part;
+          w.appendChild(inner);
+          frag.appendChild(w);
+        });
+        return frag;
       }
-    } else if (node.nodeType === Node.ELEMENT_NODE) {
-      if (node.tagName === 'BR') {
-        target.appendChild(document.createElement('br'));
-        return;
+      if (node.nodeType === 1) {
+        if (node.tagName === 'BR') return node.cloneNode();
+        const clone = node.cloneNode(false);
+        Array.prototype.forEach.call(node.childNodes, function (child) {
+          clone.appendChild(splitNode(child));
+        });
+        return clone;
       }
-      const clone = node.cloneNode(false);
-      target.appendChild(clone);
-      Array.from(node.childNodes).forEach(function (child) {
-        splitIntoWords(child, clone);
-      });
+      return document.createDocumentFragment();
     }
+
+    const frag = document.createDocumentFragment();
+    Array.prototype.forEach.call(el.childNodes, function (child) {
+      frag.appendChild(splitNode(child));
+    });
+    el.innerHTML = '';
+    el.appendChild(frag);
+    el.dataset.split = 'done';
   }
 
   function initReveals() {
-    const titles = Array.from(document.querySelectorAll('.section-title[data-reveal="title"]'));
-    titles.forEach(function (title) {
-      const frag = document.createDocumentFragment();
-      Array.from(title.childNodes).forEach(function (node) {
-        splitIntoWords(node, frag);
-      });
-      title.replaceChildren(frag);
-      title.classList.add('is-split');
-      title.querySelectorAll('.word__inner').forEach(function (inner, i) {
-        inner.style.setProperty('--word-delay', (0.08 + i * 0.065).toFixed(3) + 's');
-      });
+    const els = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+    els.forEach(function (el) {
+      if (el.dataset.reveal === 'title') splitIntoWords(el);
     });
-
-    const items = Array.from(document.querySelectorAll('[data-reveal]'));
-    if (prefersReduced || !('IntersectionObserver' in window)) {
-      items.forEach(function (el) { el.classList.add('is-in'); });
-      return { start: function () {} };
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
     }
-
-    const observer = new IntersectionObserver(function (entries) {
+    const io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-in');
-          observer.unobserve(entry.target);
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
-
-    let started = false;
-    return {
-      start: function () {
-        if (started) return;
-        started = true;
-        requestAnimationFrame(function () {
-          items.forEach(function (el) {
-            if (!el.classList.contains('is-in')) observer.observe(el);
-          });
-        });
-      }
-    };
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    els.forEach(function (el) { io.observe(el); });
   }
 
-  /* ───────────── PRELOADER ───────────── */
-  function initPreloader(reveals) {
-    const preloader = document.getElementById('preloader');
-    if (!preloader) return;
-
+  /* ══════════════════════════════════════════════════════════════
+     PRELOADER — opening curtains, progress, skip, replay
+     ══════════════════════════════════════════════════════════════ */
+  function initPreloader() {
+    const pre = document.getElementById('preloader');
+    if (!pre) {
+      document.body.classList.remove('is-loading');
+      document.body.classList.add('is-loaded');
+      document.dispatchEvent(new CustomEvent('intro:done'));
+      return;
+    }
     const bar = document.getElementById('preloaderBar');
     const pct = document.getElementById('preloaderPct');
     const skip = document.getElementById('skipIntro');
     const replay = document.getElementById('replayIntro');
-    const mandalaHost = document.getElementById('preloaderMandala');
-    const MIN = 2900;
+    const MIN = 2600;
 
-    buildMandala(mandalaHost, { petals: 24, mid: 16, inner: 12 });
+    let start = 0;
+    let finished = false;
+    let raf = 0;
 
-    let runId = 0;
-    let revealsStarted = false;
-
-    function setProgress(value) {
-      const v = Math.max(0, Math.min(100, value));
-      if (bar) bar.style.width = v.toFixed(1) + '%';
-      if (pct) pct.textContent = Math.round(v) + '%';
+    function setProgress(v) {
+      const p = clamp(v, 0, 100);
+      if (bar) bar.style.width = p + '%';
+      if (pct) pct.textContent = Math.round(p) + '%';
     }
 
-    function startReveals() {
-      if (revealsStarted) return;
-      revealsStarted = true;
-      if (prefersReduced) return;
-      setTimeout(function () { reveals.start(); }, 240);
-    }
-
-    function finish(run) {
-      if (run !== runId) return;
+    function finish(immediate) {
+      if (finished) return;
+      finished = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
       setProgress(100);
-      preloader.classList.add('is-opening');
-      preloader.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('is-loading');
-      document.body.classList.add('is-ready');
-      startReveals();
-      document.dispatchEvent(new CustomEvent('intro:done'));
+      pre.classList.add('is-leaving');
       setTimeout(function () {
-        if (run === runId) preloader.classList.add('is-hidden');
-      }, 1500);
-    }
-
-    function runIntro() {
-      const run = ++runId;
-      preloader.classList.remove('is-hidden', 'is-opening', 'is-drawing');
-      preloader.removeAttribute('aria-hidden');
-      setProgress(0);
-      document.body.classList.add('is-loading');
-      document.body.classList.remove('is-ready');
-
-      if (prefersReduced) {
-        preloader.classList.add('is-hidden');
-        preloader.setAttribute('aria-hidden', 'true');
-        setProgress(100);
+        pre.classList.add('is-hidden');
         document.body.classList.remove('is-loading');
-        document.body.classList.add('is-ready');
-        startReveals();
+        document.body.classList.add('is-loaded');
         document.dispatchEvent(new CustomEvent('intro:done'));
-        return;
-      }
-
-      /* force reflow so the drawing transitions restart cleanly on replay */
-      void preloader.offsetWidth;
-      preloader.classList.add('is-drawing');
-
-      const start = performance.now();
-      let lastP = -1;
-
-      function tick(now) {
-        if (run !== runId) return;
-        const elapsed = now - start;
-        let p;
-        if (elapsed < MIN) {
-          const t = elapsed / MIN;
-          p = 90 * (1 - Math.pow(1 - t, 2.2));
-        } else {
-          const extra = elapsed - MIN;
-          if (fontsSettled) {
-            p = 90 + Math.min(10, extra / 55);
-          } else {
-            p = 90 + Math.min(4, extra / 180);
-          }
-          if (extra > 1700) p = 100;
-        }
-        if (p >= 99.6) p = 100;
-        if (p > lastP) {
-          lastP = p;
-          setProgress(p);
-        }
-        if (p >= 100) {
-          finish(run);
-          return;
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+      }, immediate ? 360 : 980);
     }
 
-    function skipIntro() {
-      if (preloader.classList.contains('is-hidden') || preloader.classList.contains('is-opening')) return;
-      runId++;
-      setProgress(100);
-      finish(runId);
+    function tick(now) {
+      if (!start) start = now;
+      const elapsed = now - start;
+      const raw = Math.min(1, elapsed / MIN);
+      const eased = 1 - Math.pow(1 - raw, 2.4);
+      setProgress(eased * 100);
+      if (elapsed >= MIN) { finish(false); return; }
+      raf = requestAnimationFrame(tick);
     }
 
-    if (skip) skip.addEventListener('click', skipIntro);
+    function begin() {
+      finished = false;
+      start = 0;
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    }
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !preloader.classList.contains('is-hidden') && !preloader.classList.contains('is-opening')) {
-        skipIntro();
-      }
-    });
+    begin();
+
+    if (skip) {
+      skip.addEventListener('click', function () { finish(true); });
+    }
 
     if (replay) {
       replay.addEventListener('click', function () {
-        if (!preloader.classList.contains('is-hidden')) return;
-        const html = document.documentElement;
-        const prevBehavior = html.style.scrollBehavior;
-        html.style.scrollBehavior = 'auto';
         window.scrollTo(0, 0);
-        html.style.scrollBehavior = prevBehavior;
-        runIntro();
+        document.body.classList.remove('is-loaded');
+        document.body.classList.add('is-loading');
+        pre.classList.remove('is-hidden', 'is-leaving');
+        setProgress(0);
+        void pre.offsetWidth;
+        begin();
       });
     }
-
-    runIntro();
   }
 
-  /* ───────────── MOBILE MENU ───────────── */
+  /* ══════════════════════════════════════════════════════════════
+     MOBILE MENU
+     ══════════════════════════════════════════════════════════════ */
   function initMobileMenu() {
     const toggle = document.getElementById('navToggle');
     const menu = document.getElementById('mobileMenu');
     if (!toggle || !menu) return;
-    const links = Array.from(menu.querySelectorAll('a'));
-    let isOpen = false;
 
-    function setOpen(open, returnFocus) {
-      isOpen = open;
-      menu.classList.toggle('is-open', open);
-      toggle.classList.toggle('is-open', open);
-      menu.setAttribute('aria-hidden', open ? 'false' : 'true');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      document.body.classList.toggle('menu-open', open);
-      if (open) {
-        setTimeout(function () {
-          const first = menu.querySelector('a');
-          if (first && isOpen) first.focus({ preventScroll: true });
-        }, 380);
-      } else if (returnFocus !== false) {
-        toggle.focus({ preventScroll: true });
-      }
+    function close() {
+      menu.classList.remove('is-open');
+      toggle.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Open menu');
+      menu.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('menu-open');
     }
-
-    toggle.addEventListener('click', function () { setOpen(!isOpen); });
-
-    links.forEach(function (link) {
-      link.addEventListener('click', function (e) {
-        e.preventDefault();
-        const targetSel = link.dataset.target || link.getAttribute('href');
-        const target = targetSel ? document.querySelector(targetSel) : null;
-        setOpen(false, false);
-        if (target) {
-          setTimeout(function () {
-            target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
-            if (history.replaceState) history.replaceState(null, '', targetSel);
-          }, 90);
-        }
-      });
+    function open() {
+      menu.classList.add('is-open');
+      toggle.classList.add('is-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', 'Close menu');
+      menu.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('menu-open');
+    }
+    toggle.addEventListener('click', function () {
+      if (menu.classList.contains('is-open')) close(); else open();
     });
-
+    menu.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', close);
+    });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && isOpen) setOpen(false);
+      if (e.key === 'Escape') close();
     });
-
-    menu.addEventListener('keydown', function (e) {
-      if (e.key !== 'Tab' || !isOpen) return;
-      const focusables = [toggle].concat(links);
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 860) close();
     });
-
-    const desktop = window.matchMedia('(min-width: 981px)');
-    const onChange = function (e) { if (e.matches && isOpen) setOpen(false, false); };
-    if (desktop.addEventListener) desktop.addEventListener('change', onChange);
-    else if (desktop.addListener) desktop.addListener(onChange);
   }
 
-  /* ───────────── COUNTDOWN ───────────── */
+  /* ══════════════════════════════════════════════════════════════
+     COUNTDOWN — nav pill + main timer
+     ══════════════════════════════════════════════════════════════ */
   function initCountdown() {
-    const root = document.getElementById('countdownTimer');
-    if (!root) return;
     const target = new Date(document.body.dataset.weddingDate || '2027-01-29T00:00:00+05:30').getTime();
-    const els = {
+    const nav = {
+      days: document.querySelector('[data-cd="days"]'),
+      hours: document.querySelector('[data-cd="hours"]'),
+      minutes: document.querySelector('[data-cd="minutes"]'),
+      seconds: document.querySelector('[data-cd="seconds"]')
+    };
+    const main = {
       days: document.getElementById('cdDays'),
       hours: document.getElementById('cdHours'),
       minutes: document.getElementById('cdMinutes'),
       seconds: document.getElementById('cdSeconds')
     };
-    /* navbar countdown mirrors the section timer */
-    const navEls = {
-      days: document.querySelector('.nav-countdown [data-cd="days"]'),
-      hours: document.querySelector('.nav-countdown [data-cd="hours"]'),
-      minutes: document.querySelector('.nav-countdown [data-cd="minutes"]'),
-      seconds: document.querySelector('.nav-countdown [data-cd="seconds"]')
-    };
-    const muhurat = document.getElementById('countdownMuhurat');
-    root.setAttribute('aria-live', 'off');
-    const prev = {};
-    let done = false;
 
-    function tick() {
-      const diff = target - Date.now();
-      let vals;
-      if (diff <= 0) {
-        vals = { days: 0, hours: 0, minutes: 0, seconds: 0 };
-        done = true;
-        if (muhurat) muhurat.textContent = 'The celebrations have begun — thank you for being part of our joy.';
-      } else {
-        const total = Math.floor(diff / 1000);
-        vals = {
-          days: Math.floor(total / 86400),
-          hours: Math.floor((total % 86400) / 3600),
-          minutes: Math.floor((total % 3600) / 60),
-          seconds: total % 60
-        };
-      }
-      Object.keys(els).forEach(function (key) {
-        const el = els[key];
-        if (!el) return;
-        const text = String(vals[key]).padStart(2, '0');
-        if (el.textContent !== text) {
-          el.textContent = text;
-          if (prev[key] !== undefined && !prefersReduced && key !== 'days') {
-            el.classList.remove('is-ticking');
-            void el.offsetWidth;
-            el.classList.add('is-ticking');
-          }
-          prev[key] = text;
-        }
-        const navEl = navEls[key];
-        if (navEl && navEl.textContent !== text) navEl.textContent = text;
-      });
+    function update() {
+      let diff = target - Date.now();
+      if (diff < 0) diff = 0;
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor(diff / 3600000) % 24;
+      const minutes = Math.floor(diff / 60000) % 60;
+      const seconds = Math.floor(diff / 1000) % 60;
+
+      if (nav.days) nav.days.textContent = pad2(days);
+      if (nav.hours) nav.hours.textContent = pad2(hours);
+      if (nav.minutes) nav.minutes.textContent = pad2(minutes);
+      if (nav.seconds) nav.seconds.textContent = pad2(seconds);
+      if (main.days) main.days.textContent = pad2(days);
+      if (main.hours) main.hours.textContent = pad2(hours);
+      if (main.minutes) main.minutes.textContent = pad2(minutes);
+      if (main.seconds) main.seconds.textContent = pad2(seconds);
     }
-
-    tick();
-    if (!done) setInterval(tick, 1000);
+    update();
+    setInterval(update, 1000);
   }
 
-  /* ───────────── CALENDAR (ICS) ───────────── */
-  function foldLine(line) {
-    if (line.length <= 75) return line;
-    let out = '';
-    let rest = line;
-    let first = true;
-    while (rest.length > 0) {
-      const limit = first ? 75 : 74;
-      out += (first ? '' : '\r\n ') + rest.slice(0, limit);
-      rest = rest.slice(limit);
-      first = false;
-    }
-    return out;
-  }
-
+  /* ══════════════════════════════════════════════════════════════
+     CALENDAR — .ics with all eight celebrations
+     ══════════════════════════════════════════════════════════════ */
   function buildICS() {
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const venue = 'Paliba Farm, Opposite Sudarshan Sanket, Near Ganesh Parisar, Jagatpur-Chenpur Road, Chenpur, Ahmedabad 382470';
+    const events = [
+      { title: 'Ganesh Sthapana & Mandap Muhurat', start: '20270127T023000Z', end: '20270127T033000Z', desc: 'With incense and marigolds, Lord Ganesha is welcomed to bless the mandap.' },
+      { title: 'Grah Shanti', start: '20270127T043000Z', end: '20270127T063000Z', desc: 'The nine grahas are honoured in sacred ritual.' },
+      { title: 'Patle Besvanu Muhurat', start: '20270127T113000Z', end: '20270127T130000Z', desc: 'An auspicious ceremony of offerings and warmth.' },
+      { title: 'Raas Garba', start: '20270127T153000Z', end: '20270127T190000Z', desc: 'An evening of rhythm, colour and devotion.' },
+      { title: 'Haldi Ceremony', start: '20270128T050000Z', end: '20270128T070000Z', desc: 'A shower of golden turmeric, laughter and blessings.' },
+      { title: 'Jaan Prasthan (Wedding Procession)', start: '20270128T173000Z', end: '20270128T193000Z', loc: 'Departing from our residence for Dudhwa (Tharad)', desc: 'The wedding procession departs from our residence for Dudhwa (Tharad).' },
+      { title: 'Hasta Melap — Shubh Vivah', start: '20270129T043000Z', end: '20270129T090000Z', loc: 'Dudhwa (Tharad)', desc: 'Sahil and Bhumi take the sacred seven vows around the holy fire. Vikram Samvat 2083, Posh Vad 8.' },
+      { title: 'Reception Dinner (Satkar Bhoj)', start: '20270130T133000Z', end: '20270130T190000Z', loc: venue, desc: 'Reception dinner at Paliba Farm from 7:00 PM onwards, until the arrival of all guests.' }
+    ];
+    function esc(s) {
+      return String(s).replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\n/g, '\\n');
+    }
     const lines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Sahil and Bhumi//Wedding Invitation//EN',
+      'PRODID:-//Sahil Weds Bhumi//Wedding Invitation//EN',
       'CALSCALE:GREGORIAN',
       'METHOD:PUBLISH',
-      'BEGIN:VEVENT',
-      'UID:sahil-bhumi-shubh-vivah-2027@shubh-vivah',
-      'DTSTAMP:' + stamp,
-      'DTSTART;VALUE=DATE:20270129',
-      'SUMMARY:Shubh Vivah — Sahil & Bhumi',
-      'LOCATION:Paliba Farm\\, Opposite Sudarshan Sanket\\, Jagatpur–Chenpur Road\\, Chenpur\\, Ahmedabad\\, Gujarat 382470\\, India',
-      'DESCRIPTION:With the blessings of Shri Chamunda Mataji and Shri Ganesha\\, Sahil Padhiyar and Bhumi Darji invite you to celebrate their Shubh Vivah.\\nDress code: Traditional Gujarati festive attire.\\n#SahilWedsBhumi',
-      'BEGIN:VALARM',
-      'TRIGGER:-P1D',
-      'ACTION:DISPLAY',
-      'DESCRIPTION:Shubh Vivah of Sahil and Bhumi tomorrow',
-      'END:VALARM',
-      'END:VEVENT',
-      'BEGIN:VEVENT',
-      'UID:sahil-bhumi-satkar-bhoj-2027@shubh-vivah',
-      'DTSTAMP:' + stamp,
-      'DTSTART:20270130T133000Z',
-      'DTEND:20270130T183000Z',
-      'SUMMARY:Satkar Bhoj — Sahil & Bhumi',
-      'LOCATION:Paliba Farm\\, Opposite Sudarshan Sanket\\, Jagatpur–Chenpur Road\\, Chenpur\\, Ahmedabad\\, Gujarat 382470\\, India',
-      'DESCRIPTION:Satkar Bhoj (Reception dinner) to celebrate the newlyweds.\\n7:00 PM onwards.\\nDress code: Festive finery.\\n#SahilWedsBhumi',
-      'BEGIN:VALARM',
-      'TRIGGER:-P1D',
-      'ACTION:DISPLAY',
-      'DESCRIPTION:Satkar Bhoj of Sahil and Bhumi tomorrow',
-      'END:VALARM',
-      'END:VEVENT',
-      'END:VCALENDAR'
+      'X-WR-CALNAME:Sahil & Bhumi — Wedding Celebrations'
     ];
-    return lines.map(foldLine).join('\r\n') + '\r\n';
+    events.forEach(function (ev, i) {
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:sahil-bhumi-' + (i + 1) + '@wedding-invite');
+      lines.push('DTSTAMP:20270101T000000Z');
+      lines.push('DTSTART:' + ev.start);
+      lines.push('DTEND:' + ev.end);
+      lines.push('SUMMARY:' + esc(ev.title + ' — Sahil & Bhumi'));
+      if (ev.loc) lines.push('LOCATION:' + esc(ev.loc));
+      if (ev.desc) lines.push('DESCRIPTION:' + esc(ev.desc));
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n');
   }
 
   function downloadICS() {
@@ -603,8 +444,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Sahil-Bhumi-Wedding.ics';
-    a.rel = 'noopener';
+    a.download = 'sahil-bhumi-wedding.ics';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -612,483 +452,784 @@
   }
 
   function initCalendar() {
-    ['addToCalendar', 'addToCalendarSuccess'].forEach(function (id) {
-      const btn = document.getElementById(id);
-      if (btn) btn.addEventListener('click', downloadICS);
-    });
+    const btn = document.getElementById('addToCalendar');
+    const btn2 = document.getElementById('addToCalendarSuccess');
+    if (btn) btn.addEventListener('click', downloadICS);
+    if (btn2) btn2.addEventListener('click', downloadICS);
   }
 
-  /* ───────────── PETAL CANVAS ───────────── */
+  /* ══════════════════════════════════════════════════════════════
+     PETALS — gentle falling marigold & garden petals + burst
+     ══════════════════════════════════════════════════════════════ */
   function initPetals() {
     const canvas = document.getElementById('petalCanvas');
-    if (!canvas || prefersReduced) return { burst: function () {}, enable: function () {} };
+    const noop = { burst: function () {} };
+    if (!canvas || prefersReduced) return noop;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return { burst: function () {}, enable: function () {} };
+    if (!ctx) return noop;
 
-    const COLORS = ['#e8892a', '#f2a23a', '#d9741c', '#e98d96', '#d46a7a', '#e3ba64', '#f0d38a', '#fff1d6'];
-    let w = 0, h = 0, dpr = 1;
-    let running = false, enabled = false, rafId = null, last = 0;
-    const ambient = [];
-    const bursts = [];
+    const COLORS = ['#f4a63a', '#e8892a', '#f0d38a', '#e3ba64', '#1b9a94', '#0e6b69', '#e98d96', '#fff1d6'];
+    let w = 0, h = 0, dpr = 1, target = 20;
+    let petals = [];
+    let raf = 0, running = false, last = 0;
 
-    function makeAmbient(initial) {
+    function makePetal(initial) {
       return {
         x: Math.random() * w,
-        y: initial ? Math.random() * h : -24 - Math.random() * 70,
-        size: 5 + Math.random() * 6,
-        color: COLORS[(Math.random() * COLORS.length) | 0],
-        vy: 18 + Math.random() * 28,
-        drift: (Math.random() - 0.5) * 16,
+        y: initial ? Math.random() * h : -20 - Math.random() * 60,
+        size: 5 + Math.random() * 7,
+        vy: 0.5 + Math.random() * 1.1,
+        vx: -0.4 + Math.random() * 0.8,
         rot: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.9,
-        sway: 10 + Math.random() * 24,
-        phase: Math.random() * Math.PI * 2,
-        swaySpeed: 0.4 + Math.random() * 0.6,
-        alpha: 0.42 + Math.random() * 0.34
+        vr: -0.03 + Math.random() * 0.06,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.6 + Math.random() * 1.2,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        alpha: 0.55 + Math.random() * 0.35
       };
     }
 
-    function ensureAmbient() {
-      const target = w < 600 ? 13 : w < 1000 ? 19 : 27;
-      while (ambient.length < target) ambient.push(makeAmbient(true));
-      if (ambient.length > target) ambient.length = target;
-    }
-
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.6);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ensureAmbient();
+      target = w < 700 ? 12 : 22;
+      const steady = petals.filter(function (p) { return !p.burst; });
+      petals = steady;
+      while (petals.length < target) petals.push(makePetal(true));
+      if (petals.length > target) petals.length = target;
     }
 
     function drawPetal(p) {
-      const s = p.size;
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.globalAlpha = p.alpha;
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.moveTo(0, -s);
-      ctx.bezierCurveTo(s * 0.95, -s * 0.55, s * 0.72, s * 0.75, 0, s);
-      ctx.bezierCurveTo(-s * 0.72, s * 0.75, -s * 0.95, -s * 0.55, 0, -s);
-      ctx.fill();
-      ctx.globalAlpha = p.alpha * 0.35;
-      ctx.fillStyle = '#fff7e0';
-      ctx.beginPath();
-      ctx.ellipse(-s * 0.22, -s * 0.15, s * 0.22, s * 0.5, -0.25, 0, Math.PI * 2);
+      ctx.moveTo(0, -p.size);
+      ctx.bezierCurveTo(p.size * 0.95, -p.size * 0.5, p.size * 0.72, p.size * 0.72, 0, p.size);
+      ctx.bezierCurveTo(-p.size * 0.72, p.size * 0.72, -p.size * 0.95, -p.size * 0.5, 0, -p.size);
       ctx.fill();
       ctx.restore();
     }
 
     function frame(now) {
-      if (!running) return;
-      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      if (!running) { raf = 0; return; }
+      const dt = Math.min(2.5, (now - last) / 16.667) || 1;
       last = now;
       ctx.clearRect(0, 0, w, h);
 
-      for (let i = 0; i < ambient.length; i++) {
-        const p = ambient[i];
-        p.y += p.vy * dt;
-        p.phase += p.swaySpeed * dt;
-        p.x += (p.drift + Math.sin(p.phase) * p.sway) * dt;
-        p.rot += p.vr * dt;
-        if (p.y > h + 26) {
-          Object.assign(p, makeAmbient(false));
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        if (p.burst) {
+          p.vy += 0.07 * dt;
+          p.vx *= Math.pow(0.985, dt);
+          p.life -= 0.011 * dt;
+          p.alpha = Math.max(0, p.life * 0.9);
+          if (p.life <= 0) { petals.splice(i, 1); continue; }
+        } else if (p.y > h + 30) {
+          p.y = -25;
           p.x = Math.random() * w;
         }
-        if (p.x < -30) p.x = w + 20;
-        else if (p.x > w + 30) p.x = -20;
+        p.sway += 0.02 * p.swaySpeed * dt;
+        p.x += (p.vx + Math.sin(p.sway) * 0.7) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        if (p.x < -30) p.x = w + 20; else if (p.x > w + 30) p.x = -20;
         drawPetal(p);
       }
-
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i];
-        b.life += dt;
-        if (b.life > b.maxLife) {
-          bursts.splice(i, 1);
-          continue;
-        }
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-        b.vy += 230 * dt;
-        b.vx *= 1 - Math.min(1, 1.1 * dt);
-        b.rot += b.vr * dt;
-        b.alpha = Math.max(0, 1 - b.life / b.maxLife);
-        drawPetal(b);
-      }
-
-      rafId = requestAnimationFrame(frame);
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
     }
 
     function start() {
-      if (running || !enabled) return;
+      if (raf) return;
       running = true;
       last = performance.now();
-      rafId = requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame);
     }
-
     function stop() {
       running = false;
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
     }
 
-    function enable() {
-      if (enabled) return;
-      enabled = true;
-      resize();
-      start();
-    }
-
-    function burst(x, y, count) {
-      if (!enabled) return;
-      const total = count || 42;
-      for (let i = 0; i < total; i++) {
-        const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.35;
-        const speed = 180 + Math.random() * 380;
-        bursts.push({
-          x: x + (Math.random() - 0.5) * 50,
-          y: y + (Math.random() - 0.5) * 24,
-          vx: Math.cos(ang) * speed,
-          vy: Math.sin(ang) * speed,
-          size: 5 + Math.random() * 7,
-          color: COLORS[(Math.random() * COLORS.length) | 0],
+    function burst() {
+      if (!running) start();
+      for (let i = 0; i < 26; i++) {
+        petals.push({
+          x: w * (0.3 + Math.random() * 0.4),
+          y: h * (0.3 + Math.random() * 0.3),
+          size: 6 + Math.random() * 7,
+          vy: -2 - Math.random() * 2.6,
+          vx: -3 + Math.random() * 6,
           rot: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 7,
-          life: 0,
-          maxLife: 1.3 + Math.random() * 0.9,
-          alpha: 1
+          vr: -0.1 + Math.random() * 0.2,
+          sway: Math.random() * Math.PI * 2,
+          swaySpeed: 1 + Math.random(),
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          alpha: 0.85,
+          burst: true,
+          life: 1
         });
       }
-      start();
     }
 
-    window.addEventListener('resize', resize, { passive: true });
-    document.addEventListener('intro:done', enable);
+    resize();
+    window.addEventListener('resize', resize);
+
+    if (document.body.classList.contains('is-loaded')) start();
+    else document.addEventListener('intro:done', start, { once: true });
+
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) stop();
-      else if (enabled) start();
+      else if (document.body.classList.contains('is-loaded')) start();
     });
 
-    return { burst: burst, enable: enable };
+    return { burst: burst };
   }
 
-  /* ───────────── RSVP ───────────── */
+  /* ══════════════════════════════════════════════════════════════
+     RSVP — validation + graceful success state
+     ══════════════════════════════════════════════════════════════ */
   function initRSVP(petals) {
     const form = document.getElementById('rsvpForm');
     if (!form) return;
     const success = document.getElementById('rsvpSuccess');
-    const successTitle = document.getElementById('rsvpSuccessTitle');
-    const successMessage = document.getElementById('rsvpSuccessMessage');
+    const title = document.getElementById('rsvpSuccessTitle');
+    const msg = document.getElementById('rsvpSuccessMessage');
     const again = document.getElementById('rsvpAgain');
-    const card = form.closest('.rsvp__card') || form;
-    const nameField = document.getElementById('rsvpName');
-    const contactField = document.getElementById('rsvpContact');
+    const nameInput = document.getElementById('rsvpName');
+    const contactInput = document.getElementById('rsvpContact');
+    const guestsSel = document.getElementById('rsvpGuests');
+    const eventsSel = document.getElementById('rsvpEvents');
 
-    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    const phoneRe = /^[+\d][\d\s\-().]{6,}$/;
+    function wrapOf(input) { return input.closest('.field'); }
 
-    function setError(field, on, message) {
-      if (!field) return;
-      const wrap = field.closest('.field');
-      if (!wrap) return;
-      wrap.classList.toggle('has-error', on);
-      field.setAttribute('aria-invalid', on ? 'true' : 'false');
-      if (message) {
-        const err = wrap.querySelector('.field__error');
-        if (err) err.textContent = message;
-      }
-    }
-
-    function validateName() {
-      const value = nameField ? nameField.value.trim() : '';
-      const ok = value.length >= 2;
-      setError(nameField, !ok, 'Please tell us your name.');
+    function validate() {
+      let ok = true;
+      [nameInput, contactInput].forEach(function (inp) {
+        if (!inp) return;
+        const valid = inp.value.trim().length > (inp === nameInput ? 1 : 2);
+        const wrap = wrapOf(inp);
+        if (wrap) wrap.classList.toggle('is-invalid', !valid);
+        if (!valid) ok = false;
+      });
       return ok;
     }
 
-    function validateContact() {
-      const value = contactField ? contactField.value.trim() : '';
-      let ok = false;
-      let message = 'Please share a phone number or email.';
-      if (value) {
-        ok = emailRe.test(value) || phoneRe.test(value);
-        if (!ok) message = 'That doesn’t look like a phone number or email.';
-      }
-      setError(contactField, !ok, message);
-      return ok;
-    }
-
-    if (nameField) {
-      nameField.addEventListener('input', function () {
-        if (nameField.closest('.field').classList.contains('has-error')) validateName();
+    [nameInput, contactInput].forEach(function (inp) {
+      if (!inp) return;
+      inp.addEventListener('input', function () {
+        if (inp.value.trim()) {
+          const wrap = wrapOf(inp);
+          if (wrap) wrap.classList.remove('is-invalid');
+        }
       });
-    }
-    if (contactField) {
-      contactField.addEventListener('input', function () {
-        if (contactField.closest('.field').classList.contains('has-error')) validateContact();
-      });
-    }
+    });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      const nameOk = validateName();
-      const contactOk = validateContact();
-      if (!nameOk) {
-        if (nameField) nameField.focus();
+      if (!validate()) {
+        const bad = form.querySelector('.field.is-invalid input');
+        if (bad) bad.focus();
         return;
       }
-      if (!contactOk) {
-        if (contactField) contactField.focus();
-        return;
-      }
-
-      const data = new FormData(form);
-      const name = String(data.get('name') || '').trim();
-      const firstName = name.split(/\s+/)[0] || 'friend';
-      const attending = data.get('attending') === 'yes';
-      const guests = String(data.get('guests') || '1');
-      const eventsVal = String(data.get('events') || 'all');
-
-      const eventsMap = {
-        all: 'all celebrations',
+      const name = nameInput.value.trim();
+      const attendingEl = form.querySelector('input[name="attending"]:checked');
+      const attending = attendingEl ? attendingEl.value : 'yes';
+      const guests = guestsSel ? guestsSel.value : '1';
+      const evKey = eventsSel ? eventsSel.value : 'all';
+      const evLabel = {
+        all: 'all the celebrations',
+        garba: 'the Raas Garba night',
         wedding: 'the wedding ceremony',
-        reception: 'the Satkar Bhoj (reception)'
-      };
-      const eventsText = eventsMap[eventsVal] || 'the celebrations';
-      const guestText = guests === '1' ? 'just yourself' : guests === '5+' ? 'a party of 5 or more' : guests + ' guests';
+        reception: 'the reception (Satkar Bhoj)'
+      }[evKey] || 'the celebrations';
 
-      if (attending) {
-        successTitle.textContent = 'Dhanyavaad, ' + firstName + '!';
-        successMessage.textContent =
-          'Your blessings mean the world to us. We have joyfully noted your RSVP for ' +
-          guestText + ', joining us for ' + eventsText +
-          '. We can’t wait to celebrate with you in Ahmedabad!';
+      if (attending === 'yes') {
+        title.textContent = 'Dhanyavaad, ' + name + '!';
+        const guestText = guests === '1' ? 'you' : guests + ' guests';
+        msg.textContent = 'We are delighted that you will be joining us. Your RSVP for ' + guestText +
+          ' for ' + evLabel + ' has been noted with love — we look forward to celebrating with you in Ahmedabad.';
       } else {
-        successTitle.textContent = 'With love & gratitude';
-        successMessage.textContent =
-          'Thank you for letting us know, ' + firstName +
-          '. You will be dearly missed, but your love and blessings will be with us every step of the way.';
+        title.textContent = 'Thank you, ' + name;
+        msg.textContent = 'We will miss you, but your blessings mean the world to us. Thank you for letting us know — we will carry your love with us on every step of this journey.';
       }
 
       form.hidden = true;
       success.hidden = false;
-      if (successTitle) successTitle.focus({ preventScroll: false });
-
-      if (attending && petals) {
-        const rect = card.getBoundingClientRect();
-        petals.burst(rect.left + rect.width / 2, Math.max(140, rect.top + Math.min(rect.height * 0.35, window.innerHeight * 0.45)), 46);
-      }
+      if (title) title.focus({ preventScroll: true });
+      if (petals && petals.burst) petals.burst();
     });
 
     if (again) {
       again.addEventListener('click', function () {
         success.hidden = true;
         form.hidden = false;
-        if (nameField) nameField.focus({ preventScroll: false });
+        if (nameInput) nameInput.focus();
       });
     }
   }
 
-  /* ───────────── HERO MOUSE PARALLAX ───────────── */
+  /* ══════════════════════════════════════════════════════════════
+     HERO MOUSE PARALLAX
+     ══════════════════════════════════════════════════════════════ */
   function initHeroParallax() {
     if (prefersReduced) return;
     const hero = document.getElementById('home');
-    if (!hero) return;
-    const art = hero.querySelector('.couple-svg');
-    if (!art) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const art = hero && hero.querySelector('.couple-svg');
+    if (!hero || !art) return;
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
 
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
-
-    function render() {
+    function loop() {
       cx += (tx - cx) * 0.08;
       cy += (ty - cy) * 0.08;
-      art.style.setProperty('--mx', cx.toFixed(3));
-      art.style.setProperty('--my', cy.toFixed(3));
-      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) {
-        raf = requestAnimationFrame(render);
+      art.style.translate = cx.toFixed(2) + 'px ' + cy.toFixed(2) + 'px';
+      if (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) {
+        raf = requestAnimationFrame(loop);
       } else {
-        raf = null;
+        raf = 0;
       }
     }
-
     hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
       const r = hero.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      if (!raf) raf = requestAnimationFrame(render);
+      tx = ((e.clientX - r.left) / r.width - 0.5) * -18;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * -12;
+      if (!raf) raf = requestAnimationFrame(loop);
     });
-
     hero.addEventListener('pointerleave', function () {
-      tx = 0;
-      ty = 0;
-      if (!raf) raf = requestAnimationFrame(render);
+      tx = 0; ty = 0;
+      if (!raf) raf = requestAnimationFrame(loop);
     });
   }
 
-  /* ───────────── SCROLL: HEADER, PROGRESS, PARALLAX, TIMELINE, NAV ───────────── */
+  /* ══════════════════════════════════════════════════════════════
+     SCROLL EFFECTS — header state, progress bar, nav active, parallax
+     ══════════════════════════════════════════════════════════════ */
   function initScrollEffects() {
     const header = document.getElementById('siteHeader');
-    const progressEl = document.querySelector('#scrollProgress span');
-    const timeline = document.getElementById('timeline');
-    const fill = document.getElementById('timelineFill');
-    const cards = Array.from(document.querySelectorAll('.event-card'));
-    const navLinks = Array.from(document.querySelectorAll('.nav__link[href^="#"]')).filter(function (a) {
-      return !a.classList.contains('nav__link--cta');
-    });
+    const progress = document.querySelector('#scrollProgress span');
+    const parallaxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+    const navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav__link[href^="#"]'));
     const sections = navLinks.map(function (a) {
       return document.querySelector(a.getAttribute('href'));
     }).filter(Boolean);
-    const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]'));
-    const bases = new Map();
     let ticking = false;
-
-    function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
-
-    function measure() {
-      parallaxEls.forEach(function (el) {
-        el.style.setProperty('--py', '0px');
-        const host = el.closest('section, footer') || el;
-        const rect = host.getBoundingClientRect();
-        bases.set(el, rect.top + (window.scrollY || window.pageYOffset || 0));
-      });
-    }
 
     function update() {
       ticking = false;
       const y = window.scrollY || window.pageYOffset || 0;
-      const vh = window.innerHeight;
-      const doc = document.documentElement;
-      const max = Math.max(1, doc.scrollHeight - vh);
+      if (header) header.classList.toggle('is-scrolled', y > 40);
 
-      if (progressEl) progressEl.style.transform = 'scaleX(' + clamp(y / max, 0, 1).toFixed(4) + ')';
-      if (header) header.classList.toggle('is-scrolled', y > 24);
+      if (progress) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const p = max > 0 ? clamp(y / max, 0, 1) : 0;
+        progress.style.transform = 'scaleX(' + p + ')';
+      }
 
       if (!prefersReduced) {
+        const vh = window.innerHeight;
         parallaxEls.forEach(function (el) {
-          const base = bases.get(el) || 0;
-          const speed = parseFloat(el.dataset.parallax) || 0;
-          const offset = (y - base) * speed;
-          el.style.setProperty('--py', offset.toFixed(1) + 'px');
-        });
-      }
-
-      if (timeline && fill) {
-        const rect = timeline.getBoundingClientRect();
-        const startY = vh * 0.8;
-        const endY = vh * 0.55;
-        const total = startY - endY + rect.height;
-        const p = clamp((startY - rect.top) / total, 0, 1);
-        fill.style.height = (p * 100).toFixed(1) + '%';
-      }
-
-      if (cards.length) {
-        let best = null;
-        let bestDist = Infinity;
-        const mid = vh * 0.5;
-        cards.forEach(function (card) {
-          const r = card.getBoundingClientRect();
-          if (r.bottom < vh * 0.12 || r.top > vh * 0.88) {
-            card.classList.remove('is-active');
-            return;
-          }
+          const speed = parseFloat(el.dataset.parallax) || 0.1;
+          const r = el.getBoundingClientRect();
           const center = r.top + r.height / 2;
-          const dist = Math.abs(center - mid);
-          if (dist < bestDist) {
-            bestDist = dist;
-            best = card;
-          }
-        });
-        cards.forEach(function (card) {
-          card.classList.toggle('is-active', card === best);
+          const off = clamp((center - vh / 2) * speed * -0.6, -70, 70);
+          el.style.translate = '0 ' + off.toFixed(1) + 'px';
         });
       }
-
-      let currentId = '';
-      sections.forEach(function (sec) {
-        if (sec.getBoundingClientRect().top <= vh * 0.38) currentId = sec.id;
-      });
-      navLinks.forEach(function (a) {
-        a.classList.toggle('is-active', a.getAttribute('href') === '#' + currentId);
-      });
     }
-
-    function requestUpdate() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
     }
-
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', function () {
-      measure();
-      requestUpdate();
-    }, { passive: true });
-
-    document.addEventListener('intro:done', function () {
-      measure();
-      requestUpdate();
-    });
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        measure();
-        requestUpdate();
-      });
-    }
-    window.addEventListener('load', function () {
-      measure();
-      requestUpdate();
-    });
-
-    measure();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     update();
+
+    if ('IntersectionObserver' in window && sections.length) {
+      const map = new Map();
+      sections.forEach(function (sec, i) {
+        if (navLinks[i]) map.set(sec, navLinks[i]);
+      });
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          const link = map.get(entry.target);
+          if (!link) return;
+          if (entry.isIntersecting) {
+            navLinks.forEach(function (l) { l.classList.remove('is-active'); });
+            link.classList.add('is-active');
+          }
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      sections.forEach(function (sec) { io.observe(sec); });
+    }
   }
 
-  /* ───────────── BOOT ───────────── */
-  function boot() {
-    /* decorative generated artwork */
-    document.querySelectorAll('[data-mandala]').forEach(function (host) {
-      const variant = host.dataset.mandala;
-      if (variant === 'menu') buildMandala(host, { petals: 20, mid: 14, inner: 10 });
-      else buildMandala(host, { petals: 24, mid: 16, inner: 12 });
+  /* ══════════════════════════════════════════════════════════════
+     SECTION FX ENGINE — one canvas background per event
+     ══════════════════════════════════════════════════════════════ */
+  function initSectionFX() {
+    if (prefersReduced) return;
+    const hosts = Array.prototype.slice.call(document.querySelectorAll('[data-fx]'));
+    if (!hosts.length) return;
+
+    /* soft glow sprites (baked once, drawn with drawImage — fast) */
+    function makeSprite(size, stops) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d');
+      const grd = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      stops.forEach(function (s) { grd.addColorStop(s[0], s[1]); });
+      g.fillStyle = grd;
+      g.fillRect(0, 0, size, size);
+      return c;
+    }
+    const sprites = {
+      smoke: makeSprite(96, [[0, 'rgba(255,248,232,.55)'], [.4, 'rgba(247,232,205,.28)'], [1, 'rgba(247,232,205,0)']]),
+      warm: makeSprite(64, [[0, 'rgba(255,240,190,.95)'], [.35, 'rgba(255,214,120,.5)'], [1, 'rgba(255,214,120,0)']]),
+      bokeh: makeSprite(96, [[0, 'rgba(255,228,160,.5)'], [.55, 'rgba(255,214,140,.22)'], [1, 'rgba(255,214,140,0)']]),
+      ember: makeSprite(48, [[0, 'rgba(255,248,220,1)'], [.25, 'rgba(255,214,110,.85)'], [.55, 'rgba(246,160,60,.5)'], [1, 'rgba(246,160,60,0)']]),
+      firefly: makeSprite(48, [[0, 'rgba(255,252,210,1)'], [.3, 'rgba(230,235,140,.6)'], [1, 'rgba(230,235,140,0)']])
+    };
+
+    const KINDS = {
+      /* 01 — incense smoke rising in the sunrise garden */
+      smoke: {
+        count: function (w) { return clamp(Math.round(w / 55), 14, 30); },
+        spawn: function (w, h, prefill) {
+          return {
+            x: rand(w * 0.18, w * 0.82),
+            y: prefill ? rand(0, h) : h + rand(10, 60),
+            size: rand(26, 64),
+            vy: rand(-0.55, -0.2),
+            vx: rand(-0.12, 0.12),
+            life: prefill ? rand(0.3, 1) : 1,
+            alpha: rand(0.18, 0.34),
+            seed: rand(0, 6.28),
+            grow: rand(0.06, 0.14)
+          };
+        },
+        step: function (p, dt) {
+          p.x += p.vx * dt + Math.sin(p.y * 0.012 + p.seed) * 0.5 * dt;
+          p.y += p.vy * dt;
+          p.size += p.grow * dt;
+          p.life -= 0.0032 * dt;
+          return p.life > 0 && p.y > -p.size;
+        },
+        draw: function (ctx, p) {
+          ctx.globalAlpha = Math.max(0, p.alpha * p.life);
+          ctx.drawImage(sprites.smoke, p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+        }
+      },
+
+      /* 03 — warm steam & spice motes drifting up */
+      steam: {
+        count: function (w) { return clamp(Math.round(w / 60), 12, 26); },
+        spawn: function (w, h, prefill) {
+          return {
+            x: rand(w * 0.2, w * 0.8),
+            y: prefill ? rand(h * 0.35, h) : h + rand(6, 40),
+            size: rand(6, 16),
+            vy: rand(-1.1, -0.5),
+            vx: rand(-0.2, 0.2),
+            life: prefill ? rand(0.3, 1) : 1,
+            alpha: rand(0.25, 0.5),
+            seed: rand(0, 6.28),
+            grow: rand(0.05, 0.1)
+          };
+        },
+        step: function (p, dt) {
+          p.x += p.vx * dt + Math.sin(p.y * 0.02 + p.seed) * 0.7 * dt;
+          p.y += p.vy * dt;
+          p.size += p.grow * dt;
+          p.life -= 0.006 * dt;
+          return p.life > 0 && p.y > -40;
+        },
+        draw: function (ctx, p) {
+          ctx.globalAlpha = Math.max(0, p.alpha * p.life);
+          ctx.drawImage(sprites.warm, p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+        }
+      },
+
+      /* 05 — golden turmeric dust + drifting marigold petals */
+      dust: {
+        count: function (w) { return clamp(Math.round(w / 16), 40, 90); },
+        spawn: function (w, h, prefill) {
+          const petal = Math.random() < 0.16;
+          return {
+            petal: petal,
+            x: rand(0, w),
+            y: prefill ? rand(0, h) : (petal ? -20 : h + rand(0, 30)),
+            size: petal ? rand(4, 8) : rand(1.5, 4.2),
+            vx: petal ? rand(-0.5, 0.5) : rand(-0.25, 0.25),
+            vy: petal ? rand(0.5, 1.1) : rand(-0.55, -0.15),
+            alpha: rand(0.35, 0.9),
+            seed: rand(0, 6.28),
+            spin: rand(-0.06, 0.06),
+            rot: rand(0, 6.28),
+            col: Math.random() < 0.5 ? '#f4a63a' : '#e8892a'
+          };
+        },
+        step: function (p, dt, w, h, t) {
+          if (p.petal) {
+            p.x += (p.vx + Math.sin(t * 1.4 + p.seed) * 0.8) * dt;
+            p.y += p.vy * dt;
+            p.rot += p.spin * dt;
+            if (p.y > h + 30) { p.y = -20; p.x = rand(0, w); }
+            return true;
+          }
+          p.x += p.vx * dt + Math.sin(t * 0.8 + p.seed) * 0.3 * dt;
+          p.y += p.vy * dt;
+          if (p.y < -20) { p.y = h + 10; p.x = rand(0, w); }
+          p.alpha = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2 + p.seed));
+          return true;
+        },
+        draw: function (ctx, p) {
+          if (p.petal) {
+            ctx.globalAlpha = 0.85;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.col;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size, p.size * 0.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = clamp(p.alpha, 0, 1);
+            ctx.drawImage(sprites.warm, p.x - p.size * 2, p.y - p.size * 2, p.size * 4, p.size * 4);
+            ctx.globalCompositeOperation = 'source-over';
+          }
+        }
+      },
+
+      /* 06 — fireflies drifting through the midnight garden */
+      firefly: {
+        count: function (w) { return clamp(Math.round(w / 38), 18, 36); },
+        spawn: function (w, h) {
+          return {
+            x: rand(0, w),
+            y: rand(h * 0.15, h * 0.95),
+            vx: rand(-0.28, 0.28),
+            vy: rand(-0.22, 0.22),
+            size: rand(2.5, 6),
+            seed: rand(0, 6.28),
+            speed: rand(0.9, 2.2)
+          };
+        },
+        step: function (p, dt, w, h) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.x < -30) p.x = w + 30; else if (p.x > w + 30) p.x = -30;
+          if (p.y < -30) p.y = h + 30; else if (p.y > h + 30) p.y = -30;
+          return true;
+        },
+        draw: function (ctx, p, t) {
+          const a = 0.18 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(t * p.speed + p.seed), 2);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = a;
+          ctx.drawImage(sprites.firefly, p.x - p.size * 2.5, p.y - p.size * 2.5, p.size * 5, p.size * 5);
+          ctx.globalAlpha = Math.min(1, a + 0.2);
+          ctx.fillStyle = '#fff6c8';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.4, 0, 6.283);
+          ctx.fill();
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      },
+
+      /* 04 & 08 — soft bokeh orbs (garba night + reception gala) */
+      bokeh: {
+        count: function (w) { return clamp(Math.round(w / 70), 12, 24); },
+        spawn: function (w, h, prefill) {
+          return {
+            x: rand(0, w),
+            y: prefill ? rand(0, h) : h + rand(20, 120),
+            size: rand(26, 92),
+            vy: rand(-0.5, -0.12),
+            vx: rand(-0.15, 0.15),
+            alpha: rand(0.1, 0.3),
+            seed: rand(0, 6.28)
+          };
+        },
+        step: function (p, dt, w, h) {
+          p.x += p.vx * dt + Math.sin(p.y * 0.01 + p.seed) * 0.3 * dt;
+          p.y += p.vy * dt;
+          if (p.y < -p.size * 2) { p.y = h + p.size; p.x = rand(0, w); }
+          return true;
+        },
+        draw: function (ctx, p, t) {
+          const a = p.alpha * (0.7 + 0.3 * Math.sin(t * 0.8 + p.seed));
+          ctx.globalAlpha = Math.max(0, a);
+          ctx.drawImage(sprites.bokeh, p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+        }
+      },
+
+      /* 07 — sacred fire embers rising */
+      ember: {
+        count: function (w) { return clamp(Math.round(w / 14), 46, 90); },
+        spawn: function (w, h, prefill) {
+          return {
+            x: w * 0.5 + rand(-w * 0.3, w * 0.3),
+            y: h - rand(0, h * (prefill ? 0.5 : 0.1)),
+            size: rand(1.8, 5),
+            vx: rand(-0.6, 0.6),
+            vy: rand(-3.4, -1.2),
+            life: prefill ? rand(0.2, 1) : 1,
+            seed: rand(0, 6.28)
+          };
+        },
+        step: function (p, dt, w, h, t) {
+          p.vy += 0.014 * dt;
+          p.x += (p.vx + Math.sin(t * 1.6 + p.seed) * 0.4) * dt;
+          p.y += p.vy * dt;
+          p.life -= 0.0065 * dt;
+          return p.life > 0 && p.y > -20;
+        },
+        draw: function (ctx, p, t) {
+          const flick = 0.65 + 0.35 * Math.sin(t * 9 + p.seed);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.max(0, p.life * flick);
+          const s = p.size * (1 + (1 - p.life) * 1.2);
+          ctx.drawImage(sprites.ember, p.x - s * 2, p.y - s * 2, s * 4, s * 4);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      },
+
+      /* 02 — Grah Shanti: sun, orbits and nine grahas */
+      orbit: {
+        frame: function (ctx, w, h, t) {
+          if (!this._stars || this._w !== w || this._h !== h) {
+            this._w = w;
+            this._h = h;
+            this._stars = [];
+            for (let i = 0; i < 80; i++) {
+              this._stars.push({
+                x: Math.random(),
+                y: Math.random() * 0.85,
+                r: 0.4 + Math.random() * 1.5,
+                p: Math.random() * 6.28,
+                sp: 0.5 + Math.random() * 1.6
+              });
+            }
+          }
+          // twinkling stars
+          for (let i = 0; i < this._stars.length; i++) {
+            const st = this._stars[i];
+            ctx.globalAlpha = 0.18 + 0.6 * (0.5 + 0.5 * Math.sin(t * st.sp + st.p));
+            ctx.fillStyle = '#fff0cc';
+            ctx.beginPath();
+            ctx.arc(st.x * w, st.y * h, st.r, 0, 6.283);
+            ctx.fill();
+          }
+
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const base = Math.min(w, h) * 0.7;
+          const planets = [
+            { r: .2, sp: .42, size: 4, col: '#f4c97a' },
+            { r: .32, sp: -.28, size: 6, col: '#f0a44a' },
+            { r: .46, sp: .19, size: 5, col: '#9ad9d2' },
+            { r: .6, sp: -.14, size: 7, col: '#e98d96' },
+            { r: .76, sp: .1, size: 5, col: '#f3dda0' }
+          ];
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-0.3);
+
+          // central glow (sun)
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.5;
+          const gs = base * 0.42;
+          ctx.drawImage(sprites.warm, -gs, -gs, gs * 2, gs * 2);
+          ctx.globalCompositeOperation = 'source-over';
+
+          for (let i = 0; i < planets.length; i++) {
+            const p = planets[i];
+            const rx = base * p.r * 1.35;
+            const ry = rx * 0.38;
+
+            // orbit line
+            ctx.globalAlpha = 0.16;
+            ctx.strokeStyle = '#f6cd7e';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, 6.283);
+            ctx.stroke();
+
+            const ang = t * p.sp + i * 1.25;
+            const px = Math.cos(ang) * rx;
+            const py = Math.sin(ang) * ry;
+
+            // glow + planet body
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = 0.55;
+            ctx.drawImage(sprites.warm, px - p.size * 3, py - p.size * 3, p.size * 6, p.size * 6);
+            ctx.globalCompositeOperation = 'source-over';
+
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = p.col;
+            ctx.beginPath();
+            ctx.arc(px, py, p.size, 0, 6.283);
+            ctx.fill();
+
+            ctx.globalAlpha = 0.9;
+            ctx.fillStyle = 'rgba(255,255,255,.75)';
+            ctx.beginPath();
+            ctx.arc(px - p.size * 0.3, py - p.size * 0.3, p.size * 0.32, 0, 6.283);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+    };
+
+    const registry = [];
+
+    hosts.forEach(function (host) {
+      const canvas = host.querySelector('.fx-canvas');
+      const kind = KINDS[host.dataset.fx];
+      if (!canvas || !kind) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let w = 0, h = 0, dpr = 1;
+      let particles = [];
+      let t = 0, last = 0, raf = 0;
+      let running = false, inited = false, visible = false;
+
+      function resize() {
+        const r = host.getBoundingClientRect();
+        w = Math.max(1, Math.round(r.width));
+        h = Math.max(1, Math.round(r.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (kind.spawn) {
+          const n = kind.count ? kind.count(w, h) : 20;
+          particles = [];
+          for (let i = 0; i < n; i++) particles.push(kind.spawn(w, h, true));
+        }
+      }
+
+      function frame(now) {
+        if (!running) { raf = 0; return; }
+        const dt = Math.min(2.5, (now - last) / 16.667) || 1;
+        last = now;
+        t += dt / 60;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+
+        if (kind.frame) {
+          kind.frame(ctx, w, h, t, dt);
+        } else {
+          for (let i = 0; i < particles.length; i++) {
+            let p = particles[i];
+            if (!kind.step(p, dt, w, h, t)) {
+              p = particles[i] = kind.spawn(w, h, false);
+            }
+            kind.draw(ctx, p, t);
+          }
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = 'source-over';
+        }
+        raf = requestAnimationFrame(frame);
+      }
+
+      function start() {
+        if (!inited) { resize(); inited = true; }
+        if (raf) return;
+        running = true;
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+      function stop() {
+        running = false;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      }
+
+      const state = {
+        start: start,
+        stop: stop,
+        resize: function () { if (inited) resize(); },
+        isVisible: function () { return visible; }
+      };
+      registry.push(state);
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            visible = entry.isIntersecting;
+            if (visible) start(); else stop();
+          });
+        }, { threshold: 0.02, rootMargin: '80px 0px' });
+        io.observe(host);
+      } else {
+        visible = true;
+        start();
+      }
     });
+
+    // resize handling (debounced)
+    let resizeTimer = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        registry.forEach(function (s) { s.resize(); });
+      }, 180);
+    });
+
+    // pause everything when the tab is hidden
+    document.addEventListener('visibilitychange', function () {
+      registry.forEach(function (s) {
+        if (document.hidden) s.stop();
+        else if (s.isVisible()) s.start();
+      });
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     BOOT
+     ══════════════════════════════════════════════════════════════ */
+  function boot() {
+    // safety net: never leave the page locked behind the preloader
+    setTimeout(function () {
+      if (document.body.classList.contains('is-loading')) {
+        document.body.classList.remove('is-loading');
+        document.body.classList.add('is-loaded');
+        const pre = document.getElementById('preloader');
+        if (pre) pre.classList.add('is-hidden');
+        document.dispatchEvent(new CustomEvent('intro:done'));
+      }
+    }, 6000);
+
+    initMandalas();
     buildToran();
     buildStars();
-
-    const reveals = initReveals();
-    const petals = initPetals();
-
+    initReveals();
+    initPreloader();
     initMobileMenu();
     initCountdown();
     initCalendar();
+    const petals = initPetals();
     initRSVP(petals);
     initHeroParallax();
     initScrollEffects();
-    initPreloader(reveals);
-  }
-
-  /* fail-safe: never leave the visitor trapped behind the preloader */
-  window.addEventListener('error', function () {
-    const pre = document.getElementById('preloader');
-    if (pre && !pre.classList.contains('is-opening') && !pre.classList.contains('is-hidden')) {
-      pre.classList.add('is-hidden');
-      document.body.classList.remove('is-loading');
-      document.body.classList.add('is-ready');
-      document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('is-in'); });
-    }
-  });
-
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { fontsSettled = true; }).catch(function () { fontsSettled = true; });
-    setTimeout(function () { fontsSettled = true; }, 3200);
-  } else {
-    fontsSettled = true;
+    initSectionFX();
   }
 
   if (document.readyState === 'loading') {
